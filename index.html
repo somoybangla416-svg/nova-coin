@@ -1,0 +1,2845 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Coin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: #040a07;
+      --grid: rgba(34, 197, 94, 0.045);
+      --card: rgba(10, 23, 16, 0.9);
+      --card-elev: rgba(16, 36, 25, 0.95);
+      --input-bg: #050d09;
+      --green: #22c55e;
+      --green-b: #4ade80;
+      --green-glow: rgba(74, 222, 128, 0.22);
+      --nebula-1: rgba(124, 58, 237, 0.14);
+      --nebula-2: rgba(16, 185, 129, 0.12);
+      --star-color: rgba(248, 250, 252, 0.55);
+      --coin-bg: radial-gradient(circle at 30% 30%, #fef08a, #eab308 65%, #a16207 100%);
+      --coin-ring: rgba(250, 204, 21, 0.28);
+      --growth-line: rgba(74, 222, 128, 0.14);
+      --gold: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --line: rgba(74, 222, 128, 0.24);
+      --nav-bg: rgba(5, 12, 8, 0.96);
+      --btn-dark-bg: #102419;
+      --btn-dark-border: rgba(255, 255, 255, 0.12);
+      --card-grad: linear-gradient(135deg, #0d2b1d 0%, #07160f 55%, #123624 100%);
+      --pro-grad-1: linear-gradient(135deg, #1b1446 0%, #0b192c 55%, #1e3a8a 100%);
+      --pro-grad-2: linear-gradient(135deg, #3b1d08 0%, #171208 55%, #78350f 100%);
+      --pro-grad-3: linear-gradient(135deg, #064e3b 0%, #091d17 55%, #0f766e 100%);
+    }
+
+    [data-theme="light"] {
+      --bg: #eef5ff;
+      --grid: rgba(37, 99, 235, 0.055);
+      --card: rgba(255, 255, 255, 0.9);
+      --card-elev: #eef6ff;
+      --input-bg: #f8fafc;
+      --green: #16a34a;
+      --green-b: #15803d;
+      --green-glow: rgba(59, 130, 246, 0.16);
+      --nebula-1: rgba(96, 165, 250, 0.20);
+      --nebula-2: rgba(125, 211, 252, 0.22);
+      --star-color: rgba(37, 99, 235, 0.35);
+      --coin-bg: radial-gradient(circle at 30% 30%, #fde047, #f59e0b 68%, #b45309 100%);
+      --coin-ring: rgba(59, 130, 246, 0.22);
+      --growth-line: rgba(22, 163, 74, 0.14);
+      --gold: #ca8a04;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: rgba(22, 163, 74, 0.24);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --btn-dark-bg: #e2e8f0;
+      --btn-dark-border: rgba(15, 23, 42, 0.12);
+      --card-grad: linear-gradient(135deg, #14532d 0%, #064e3b 55%, #166534 100%);
+      --pro-grad-1: linear-gradient(135deg, #1e3a8a 0%, #172554 55%, #3730a3 100%);
+      --pro-grad-2: linear-gradient(135deg, #78350f 0%, #451a03 55%, #b45309 100%);
+      --pro-grad-3: linear-gradient(135deg, #065f46 0%, #064e3b 55%, #047857 100%);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% -5%, var(--green-glow), transparent 46%),
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 148px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .space-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .nebula-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(55px);
+      animation: nebulaDrift 16s ease-in-out infinite alternate;
+    }
+    .nebula-1 {
+      width: 280px;
+      height: 280px;
+      top: -50px;
+      left: -60px;
+      background: var(--nebula-1);
+    }
+    .nebula-2 {
+      width: 320px;
+      height: 320px;
+      bottom: 110px;
+      right: -80px;
+      background: var(--nebula-2);
+      animation-delay: -6s;
+    }
+    @keyframes nebulaDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, 18px) scale(1.12); }
+    }
+
+    .star-dot {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--star-color);
+      animation: starTwinkle 3.8s ease-in-out infinite;
+    }
+    .star-1 { top: 14%; left: 16%; animation-delay: 0s; }
+    .star-2 { top: 24%; right: 20%; animation-delay: 0.9s; width: 4px; height: 4px; }
+    .star-3 { top: 48%; left: 10%; animation-delay: 1.7s; }
+    .star-4 { top: 62%; right: 14%; animation-delay: 2.4s; }
+    .star-5 { top: 76%; left: 26%; animation-delay: 1.2s; width: 4px; height: 4px; }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.22; transform: scale(0.85); }
+      50% { opacity: 0.85; transform: scale(1.25); }
+    }
+
+    .orbit-ring {
+      position: absolute;
+      top: 18%;
+      right: -70px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 1px dashed var(--coin-ring);
+      opacity: 0.35;
+      animation: orbitSpin 28s linear infinite;
+    }
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .floating-coin {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--coin-bg);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 16px var(--coin-ring);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #422006;
+      opacity: 0.14;
+      animation: coinFloat 9s ease-in-out infinite;
+    }
+    .coin-a { width: 24px; height: 24px; font-size: 11px; top: 10%; right: 4%; animation-duration: 8.5s; }
+    .coin-b { width: 20px; height: 20px; font-size: 9.5px; top: 56%; left: 2%; animation-duration: 10.5s; animation-delay: -3s; }
+    .coin-c { width: 18px; height: 18px; font-size: 9px; bottom: 18%; right: 3%; animation-duration: 9.5s; animation-delay: -5s; }
+    @keyframes coinFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(10deg); }
+    }
+
+    .growth-bars {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(480px, 92vw);
+      height: 68px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 10px;
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .growth-bar {
+      flex: 1;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(to top, transparent, var(--growth-line));
+      animation: growthPulse 4.5s ease-in-out infinite;
+    }
+    .growth-bar:nth-child(1) { height: 22%; animation-delay: 0s; }
+    .growth-bar:nth-child(2) { height: 36%; animation-delay: 0.4s; }
+    .growth-bar:nth-child(3) { height: 50%; animation-delay: 0.8s; }
+    .growth-bar:nth-child(4) { height: 68%; animation-delay: 1.2s; }
+    .growth-bar:nth-child(5) { height: 86%; animation-delay: 1.6s; }
+    @keyframes growthPulse {
+      0%, 100% { opacity: 0.35; transform: scaleY(0.95); }
+      50% { opacity: 0.85; transform: scaleY(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nebula-orb, .star-dot, .orbit-ring, .floating-coin, .growth-bar {
+        animation: none !important;
+      }
+    }
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    .splash.hide { opacity: 0; pointer-events: none; }
+    .splash-emblem {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      background: var(--card-elev);
+      border: 1.5px solid var(--green);
+      box-shadow: 0 0 34px var(--green-glow);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--green-b);
+      margin-bottom: 14px;
+    }
+    .splash-sub {
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: 800;
+      color: var(--green-b);
+      margin-bottom: 22px;
+    }
+    .p-track {
+      width: 220px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .p-fill {
+      height: 100%;
+      width: 14%;
+      background: linear-gradient(90deg, var(--green), var(--green-b));
+      transition: width 0.25s ease;
+    }
+    .p-pct { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+    .maint-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .maint-screen.show { display: flex; }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    .mode-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pill-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+      backdrop-filter: blur(10px);
+    }
+    .pill-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .pill-btn.active { background: var(--green); color: #ffffff; }
+
+    .top-bar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .avatar-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--card-elev);
+      border: 1px solid var(--green);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--green-b);
+    }
+    .app-title { font-size: 13.5px; font-weight: 900; letter-spacing: 0.4px; }
+    .uid-sub { font-size: 11px; color: var(--muted); }
+    .bal-badge {
+      background: var(--card-elev);
+      border: 1px solid var(--green);
+      border-radius: 999px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .coin-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+    }
+    .bal-badge small { display: block; font-size: 9px; color: var(--muted); letter-spacing: 0.6px; }
+    .bal-badge strong { display: block; font-size: 13px; color: var(--green-b); }
+
+    .notice-bar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--green-b);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-quick-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 70px;
+      z-index: 20;
+    }
+    .quick-chip-card {
+      background: var(--card-elev);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+    }
+    .quick-chip-card strong {
+      font-size: 11.5px;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quick-chip-card small {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sec-title { margin: 12px 0 10px; }
+    .sec-title h2 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: 0.3px; }
+    .sec-title p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .rig-hero {
+      background: var(--card);
+      border: 1.5px solid var(--green);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 26px var(--green-glow);
+    }
+    .rig-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .pulse-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-elev);
+      color: var(--green-b);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blinkDot 1.4s infinite;
+    }
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .rig-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 6px;
+    }
+    .metric-box {
+      background: var(--input-bg);
+      border: 1px solid var(--btn-dark-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .metric-box small { display: block; font-size: 9.5px; color: var(--muted); }
+    .metric-box strong { display: block; font-size: 13px; color: var(--green-b); margin-top: 2px; }
+
+    .rig-progress-wrap {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+    .rig-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--green), var(--green-b));
+      transition: width 0.4s linear;
+    }
+
+    /* Clean Non-Overlapping Active Purchased Pro Miner & Extra Rig 3D Cards */
+    .active-rig-3d-card {
+      margin-bottom: 12px;
+    }
+    .active-rig-3d-inner {
+      border-radius: 20px;
+      padding: 15px;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .pro-theme-0 { background: var(--pro-grad-1); }
+    .pro-theme-1 { background: var(--pro-grad-2); }
+    .pro-theme-2 { background: var(--pro-grad-3); }
+
+    .rig-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .rig-glass-stat {
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px;
+      padding: 8px 6px;
+      text-align: center;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .rig-glass-stat small {
+      display: block;
+      font-size: 9px;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rig-glass-stat strong {
+      display: block;
+      font-size: 11.5px;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rig-action-row {
+      position: relative;
+      z-index: 2;
+      margin-top: 4px;
+    }
+
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin: 10px 0;
+    }
+    .day-pill {
+      background: var(--input-bg);
+      border: 1px solid var(--btn-dark-border);
+      border-radius: 10px;
+      padding: 6px 2px;
+      text-align: center;
+      font-size: 10px;
+    }
+    .day-pill.done {
+      background: var(--card-elev);
+      border-color: var(--green);
+      color: var(--green-b);
+      font-weight: 800;
+    }
+
+    .store-banner {
+      background: var(--card-elev);
+      border: 1px solid var(--green);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 12.5px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      position: relative;
+      z-index: 1;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-green {
+      background: linear-gradient(135deg, var(--green), var(--green-b));
+      color: #ffffff;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #eab308, #facc15);
+      color: #1c1917;
+    }
+    .btn-dark {
+      background: var(--btn-dark-bg);
+      color: var(--text);
+      border: 1px solid var(--btn-dark-border);
+    }
+    .btn-outline {
+      background: var(--card-elev);
+      color: var(--green-b);
+      border: 1px solid var(--green);
+    }
+    .w-full { width: 100%; }
+
+    input {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--btn-dark-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+    input:focus { outline: none; border-color: var(--green); }
+
+    .promo-card {
+      border: 1px dashed var(--green);
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .promo-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+
+    .card-3d-wrap {
+      margin-bottom: 12px;
+    }
+    .debit-card-3d {
+      background: var(--card-grad);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 20px;
+      padding: 16px;
+      color: #ffffff;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
+      position: relative;
+      overflow: hidden;
+    }
+    .debit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .emv-chip {
+      width: 36px;
+      height: 26px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #fde047, #ca8a04);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+    .debit-balances {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .debit-balances small { display: block; font-size: 10px; opacity: 0.82; }
+    .debit-balances strong { display: block; font-size: 16px; font-weight: 900; margin-top: 2px; }
+    .debit-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 11px;
+      opacity: 0.9;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding-top: 10px;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 4, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--green);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .popup-ad-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1.5px solid var(--green);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+    }
+    .ad-visual-banner {
+      background: var(--card-elev);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 12px;
+      margin: 12px 0;
+    }
+
+    .pkg-card {
+      background: var(--card-elev);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .pkg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .pkg-stat {
+      background: var(--input-bg);
+      border: 1px solid var(--btn-dark-border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .pkg-stat small { display: block; font-size: 9.5px; color: var(--muted); }
+    .pkg-stat strong { display: block; font-size: 12px; margin-top: 2px; }
+
+    .ad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .ad-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .ad-badge-ic {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card-elev);
+      color: var(--green-b);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .task-row {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      backdrop-filter: blur(10px);
+    }
+    .task-ic {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--card-elev);
+      color: var(--green-b);
+      font-size: 10.5px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .cd-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .amt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .amt-btn {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--btn-dark-border);
+      padding: 11px;
+    }
+    .amt-btn.active {
+      border-color: var(--green);
+      color: var(--green-b);
+      background: var(--card-elev);
+    }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+    }
+    .sticky-auto-ad {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--card-elev);
+      border-bottom: 1px solid var(--btn-dark-border);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .ad-tag {
+      background: var(--green);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 5px 8px 7px;
+      gap: 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      font-size: 10.5px;
+      border-radius: 11px;
+    }
+    .nav-btn.active {
+      color: var(--green-b);
+      background: var(--card-elev);
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: var(--card-elev);
+      border: 1px solid var(--green);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="space-bg-layer" aria-hidden="true">
+    <div class="nebula-orb nebula-1"></div>
+    <div class="nebula-orb nebula-2"></div>
+    <div class="star-dot star-1"></div>
+    <div class="star-dot star-2"></div>
+    <div class="star-dot star-3"></div>
+    <div class="star-dot star-4"></div>
+    <div class="star-dot star-5"></div>
+    <div class="orbit-ring"></div>
+    <div class="floating-coin coin-a">$</div>
+    <div class="floating-coin coin-b">P</div>
+    <div class="floating-coin coin-c">$</div>
+  </div>
+
+  <div class="growth-bars" aria-hidden="true">
+    <div class="growth-bar"></div>
+    <div class="growth-bar"></div>
+    <div class="growth-bar"></div>
+    <div class="growth-bar"></div>
+    <div class="growth-bar"></div>
+  </div>
+
+  <div id="splashScreen" class="splash">
+    <div class="splash-emblem">NC</div>
+    <div class="splash-sub" id="splashTitle">NOVA COIN NETWORK</div>
+    <div class="p-track"><div id="splashBar" class="p-fill"></div></div>
+    <div id="splashPct" class="p-pct">14%</div>
+  </div>
+
+  <div id="maintScreen" class="maint-screen">
+    <div class="card" style="max-width:380px;">
+      <strong style="font-size:16px;color:var(--gold);display:block;margin-bottom:8px;">🛠️ SYSTEM MAINTENANCE</strong>
+      <p id="maintMsg" style="font-size:13px;color:var(--muted);margin:0;">App is currently under scheduled maintenance. Please check back shortly.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="popupAdModal" class="modal-bg">
+    <div class="popup-ad-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="ad-tag">SPONSORED AD</span>
+        <span id="popupAdCountdown" style="font-size:11.5px;font-weight:800;color:var(--gold);">5s</span>
+      </div>
+      <div class="ad-visual-banner" onclick="openConfiguredPopupAdUrl()" style="cursor:pointer;">
+        <strong id="popupAdTitle" style="font-size:15px;color:var(--green-b);display:block;">Nova Network Sponsor</strong>
+        <p id="popupAdDesc" style="font-size:12px;color:var(--muted);margin:6px 0 0;">
+          Featured partner promotion (Non-earning auto display)
+        </p>
+      </div>
+      <button id="closePopupAdBtn" class="btn-dark w-full" disabled onclick="closePopupAd()">PLEASE WAIT (5s)</button>
+    </div>
+  </div>
+
+  <div id="storeModal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="color:var(--green-b);font-size:14px;">⚡ MINER PACKAGES & UPGRADES</strong>
+        <button class="btn-dark" onclick="closeModal('storeModal')">✕</button>
+      </div>
+      <div id="storeList"></div>
+    </div>
+  </div>
+
+  <div id="promoModal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="color:var(--green-b);font-size:14px;" data-i18n="promoTitle">দৈনিক প্রোমো কোড বোনাস</strong>
+        <button class="btn-dark" onclick="closeModal('promoModal')">✕</button>
+      </div>
+      <small style="color:var(--muted);font-size:11.5px;display:block;margin-bottom:8px;" data-i18n="promoSub">ডেইলি কোড বা রেড প্যাকেট লিখুন</small>
+      <div class="promo-row">
+        <input id="promoModalField" type="text" placeholder="ENTER DAILY CODE / RED PACKET" />
+        <button class="btn-green" onclick="redeemPromoFromModal()" data-i18n="claimBtn">ক্লেইম</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal-bg">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong id="infoModalTitle" style="color:var(--green-b);font-size:14px;">INFO</strong>
+        <button class="btn-dark" onclick="closeModal('infoModal')">✕</button>
+      </div>
+      <div id="infoModalBody" style="font-size:13px;"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="mode-toolbar">
+      <div class="pill-switch">
+        <button id="langBnBtn" class="pill-btn active" onclick="setLang('bn')">বাংলা</button>
+        <button id="langEnBtn" class="pill-btn" onclick="setLang('en')">English</button>
+      </div>
+      <div class="pill-switch">
+        <button id="themeDarkBtn" class="pill-btn active" onclick="setTheme('dark')">⚫ Black</button>
+        <button id="themeLightBtn" class="pill-btn" onclick="setTheme('light')">⚪ White</button>
+      </div>
+    </div>
+
+    <div class="top-bar">
+      <div class="brand-left">
+        <div class="avatar-box">NC</div>
+        <div>
+          <div class="app-title" id="topAppName">NOVA COIN</div>
+          <div class="uid-sub"><span data-i18n="idPrefix">ID</span>: <span id="uidLabel">...</span></div>
+        </div>
+      </div>
+      <div class="bal-badge">
+        <div class="coin-dot">P</div>
+        <div>
+          <small data-i18n="balanceLbl">BALANCE</small>
+          <strong id="ppBalanceTop">0.00 PP</strong>
+        </div>
+      </div>
+    </div>
+
+    <div id="noticeBanner" class="notice-bar">
+      <span>📢</span>
+      <span id="noticeText">Welcome to Nova Coin! Complete missions & claim free mining rewards.</span>
+    </div>
+
+    <div class="top-quick-strip">
+      <div class="quick-chip-card" onclick="openStore()">
+        <div style="min-width:0;">
+          <strong data-i18n="minerStoreTitle">মাইনার স্টোর</strong>
+          <small data-i18n="storeBtn">স্টোর</small>
+        </div>
+        <span class="ad-tag">⚡</span>
+      </div>
+      <div class="quick-chip-card" onclick="openPromoModal()">
+        <div style="min-width:0;">
+          <strong data-i18n="promoTitle">দৈনিক প্রোমো কোড বোনাস</strong>
+          <small data-i18n="claimBtn">ক্লেইম</small>
+        </div>
+        <span class="ad-tag">🎁</span>
+      </div>
+    </div>
+
+    <section id="view-mining">
+      <div class="sec-title">
+        <h2 data-i18n="miningHead">⚡ PRO MINING RIGS</h2>
+        <p id="cycleSubtitle">Automated 15-Minute Reward Cycles</p>
+      </div>
+
+      <div class="rig-hero">
+        <div class="rig-top">
+          <div>
+            <small style="color:var(--green-b);font-weight:800;font-size:10px;letter-spacing:0.6px;" data-i18n="coreRigTag">QUANTUM FREE RIG</small>
+            <strong style="display:block;font-size:15.5px;margin-top:2px;" data-i18n="freeRigName">Nova Miner Pro v2.0</strong>
+          </div>
+          <div class="pulse-pill">
+            <span class="pulse-dot"></span>
+            <span id="freeRigBadge">READY</span>
+          </div>
+        </div>
+
+        <p style="font-size:12px;color:var(--muted);margin:0;" id="freeRigDesc">
+          Claim 20 PP every 15 minutes or upgrade from Miner Store
+        </p>
+
+        <div class="rig-metrics">
+          <div class="metric-box">
+            <small data-i18n="hashLbl">LIVE HASHRATE</small>
+            <strong id="liveHashText">48.50 MH/s</strong>
+          </div>
+          <div class="metric-box">
+            <small data-i18n="cycleRewLbl">CYCLE REWARD</small>
+            <strong id="cycleRewText">+20.00 PP</strong>
+          </div>
+        </div>
+
+        <div class="rig-progress-wrap">
+          <div id="freeRigBar" class="rig-progress-bar" style="width:100%;"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <button id="claimFreeBtn" class="btn-green" onclick="claimFreeMining()">CLAIM FREE PP</button>
+          <button class="btn-dark" onclick="openStore()" data-i18n="upgradeBtn">UPGRADE</button>
+        </div>
+      </div>
+
+      <div id="activePurchasedRigsSection"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;" data-i18n="checkinTitle">📅 DAILY CHECK-IN STREAK</strong>
+          <span id="streakLabel" style="font-size:11px;color:var(--green-b);font-weight:800;">Day 1–7</span>
+        </div>
+        <div id="checkinGrid" class="checkin-grid"></div>
+        <button id="checkinBtn" class="btn-outline w-full" onclick="claimDailyCheckin()" data-i18n="checkinBtn">CLAIM DAILY BONUS</button>
+      </div>
+
+      <div id="extraMiningRigsContainer"></div>
+
+      <div class="store-banner">
+        <div>
+          <strong style="font-size:13.5px;display:block;" data-i18n="minerStoreTitle">MINER STORE</strong>
+          <small style="color:var(--muted);font-size:11.5px;" data-i18n="minerStoreSub">Buy premium miners & boost PP mining progressively</small>
+        </div>
+        <button class="btn-outline" onclick="openStore()" data-i18n="storeBtn">STORE</button>
+      </div>
+
+      <div class="promo-card">
+        <strong style="font-size:13px;display:block;" data-i18n="promoTitle">DAILY PROMO CODE BONUS</strong>
+        <small style="color:var(--muted);font-size:11px;" data-i18n="promoSub">ENTER DAILY CODE OR RED PACKET</small>
+        <div class="promo-row">
+          <input id="promoCodeField" type="text" placeholder="ENTER DAILY CODE / RED PACKET" />
+          <button class="btn-green" onclick="redeemPromo()" data-i18n="claimBtn">CLAIM</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-tasks" class="hidden">
+      <div class="sec-title">
+        <h2 data-i18n="tasksHead">EARN PP MISSIONS</h2>
+        <p data-i18n="tasksSub">Each task has its own individual timer & cooldown</p>
+      </div>
+
+      <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:0.6px;margin-bottom:8px;" data-i18n="adSecLbl">
+        AD NETWORKS TASKS
+      </div>
+      <div id="adTasksGrid" class="ad-grid"></div>
+
+      <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:0.6px;margin:12px 0 8px;" data-i18n="socialSecLbl">
+        WEBSITE & SOCIAL TASKS
+      </div>
+      <div id="socialTasksList"></div>
+    </section>
+
+    <section id="view-refer" class="hidden">
+      <div class="sec-title">
+        <h2 data-i18n="referHead">REFERRAL NETWORK</h2>
+        <p data-i18n="referSub">Invite friends, unlock withdrawal & grow your rigs</p>
+      </div>
+
+      <div class="two-col">
+        <div class="card" style="text-align:center;margin-bottom:0;">
+          <small style="font-size:10px;color:var(--muted);" data-i18n="totalRefsLbl">TOTAL REFERRALS</small>
+          <div id="totalRefsNum" style="font-size:24px;font-weight:900;color:var(--green-b);margin-top:4px;">0</div>
+        </div>
+        <div class="card" style="text-align:center;margin-bottom:0;">
+          <small style="font-size:10px;color:var(--muted);" data-i18n="unlockWdLbl">UNLOCK WITHDRAWAL</small>
+          <div id="withdrawLockLabel" style="font-size:12.5px;font-weight:800;color:var(--gold);margin-top:7px;">Open</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <small style="font-size:10px;font-weight:800;color:var(--green-b);" data-i18n="refRewTag">REFERRAL REWARD</small>
+        <strong style="display:block;font-size:14.5px;margin:4px 0;" id="refBonusTitle">+100 PP Per Active Friend</strong>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;" data-i18n="refShareDesc">Share your invite link with friends to earn instant PP bonus.</p>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px;">
+          <input id="refUrlInput" type="text" readonly />
+          <button class="btn-green" onclick="copyInviteLink()" data-i18n="copyBtn">COPY</button>
+        </div>
+        <button class="btn-outline w-full" onclick="shareInviteLink()" data-i18n="shareBtn">SHARE WITH FRIENDS</button>
+      </div>
+
+      <button class="btn-dark w-full" style="margin-bottom:8px;" onclick="openLeaderboard()" data-i18n="lbBtn">
+        🏆 View Top Leaderboard
+      </button>
+      <button class="btn-dark w-full" onclick="openRefStatus()" data-i18n="statusBtn">
+        👥 My Referral Status
+      </button>
+    </section>
+
+    <section id="view-wallet" class="hidden">
+      <div class="sec-title">
+        <h2 data-i18n="walletHead">WALLET & NOVA CARD</h2>
+        <p data-i18n="walletSub">3D Card, USDT & PP balance and transactions</p>
+      </div>
+
+      <div class="card-3d-wrap">
+        <div class="debit-card-3d">
+          <div class="debit-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="emv-chip"></div>
+              <strong style="font-size:12px;letter-spacing:1.2px;">NOVA PAY DEBIT</strong>
+            </div>
+            <span style="font-size:10.5px;font-weight:800;background:rgba(255,255,255,0.16);padding:3px 8px;border-radius:999px;">VIRTUAL</span>
+          </div>
+
+          <div class="debit-balances">
+            <div>
+              <small data-i18n="cardPpLbl">PP COIN BALANCE</small>
+              <strong id="cardPpBal">0.00 PP</strong>
+            </div>
+            <div>
+              <small data-i18n="cardUsdtLbl">USDT BALANCE</small>
+              <strong id="cardUsdtBal">$0.00</strong>
+            </div>
+          </div>
+
+          <div class="debit-bottom">
+            <div>
+              <small style="display:block;font-size:9px;opacity:0.75;">BINANCE PAY UID</small>
+              <strong id="cardUidText" style="font-size:12px;">Not Set</strong>
+            </div>
+            <div style="text-align:right;">
+              <small style="display:block;font-size:9px;opacity:0.75;">CARD HOLDER ID</small>
+              <strong id="cardHolderId" style="font-size:12px;">...</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mode-switch">
+        <button id="tabDepBtn" class="btn-dark" onclick="switchWalletTab('deposit')" data-i18n="depTab">DEPOSIT USDT</button>
+        <button id="tabWdBtn" class="btn-green" onclick="switchWalletTab('withdraw')" data-i18n="wdTab">WITHDRAW PP</button>
+      </div>
+
+      <div id="depositSection" class="card hidden">
+        <strong style="font-size:13px;display:block;margin-bottom:6px;" data-i18n="depFormTitle">DEPOSIT USDT (BINANCE PAY UID)</strong>
+        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--input-bg);border:1px solid var(--btn-dark-border);border-radius:10px;padding:8px 10px;margin-bottom:10px;">
+          <span style="font-size:12px;color:var(--muted);">Admin UID: <strong id="adminBinanceText" style="color:var(--gold);">929789732</strong></span>
+          <button class="btn-outline" style="padding:5px 10px;font-size:11px;" onclick="copyAdminUid()" data-i18n="copyUidBtn">COPY UID</button>
+        </div>
+        <input id="depositUsdtField" type="number" step="0.01" min="0.1" placeholder="Amount in USDT (e.g. 5)" style="margin-bottom:8px;" />
+        <input id="depositTxNoteField" type="text" placeholder="Binance Pay Order / Tx Note (optional)" style="margin-bottom:8px;" />
+        <button class="btn-green w-full" onclick="requestDeposit()" data-i18n="submitDepBtn">SUBMIT DEPOSIT REQUEST</button>
+      </div>
+
+      <div id="withdrawSection">
+        <div class="card">
+          <small style="font-size:10px;font-weight:800;color:var(--muted);display:block;margin-bottom:6px;" data-i18n="savedUidLbl">
+            SAVED BINANCE PAY UID
+          </small>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+            <input id="userBinanceUid" type="text" placeholder="Enter Binance Pay UID" />
+            <button id="uidSaveEditBtn" class="btn-dark" onclick="saveOrEditUserUid()">SAVE</button>
+          </div>
+          <small id="uidStatusMsg" style="color:var(--green-b);display:block;margin-top:6px;font-size:11px;"></small>
+        </div>
+
+        <div class="card">
+          <small style="font-size:10px;font-weight:800;color:var(--muted);display:block;margin-bottom:8px;" data-i18n="selectAmtLbl">
+            SELECT AMOUNT (PP)
+          </small>
+          <div id="presetAmountsGrid" class="amt-grid"></div>
+          <input id="withdrawPpField" type="number" min="1" value="10000" placeholder="Enter PP amount" style="margin-bottom:8px;" />
+          <small id="wdNoteText" style="display:block;color:var(--muted);font-size:11px;margin-bottom:10px;" data-i18n="wdNote">
+            Min withdraw: 10,000 PP • Processed within 24 hours via Binance Pay.
+          </small>
+          <button class="btn-green w-full" onclick="requestWithdraw()" data-i18n="wdSubmitBtn">WITHDRAW VIA BINANCE</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <small style="font-size:10px;font-weight:800;color:var(--muted);display:block;margin-bottom:8px;" data-i18n="txHistLbl">
+          RECENT TRANSACTIONS (DEPOSIT & WITHDRAW)
+        </small>
+        <div id="txHistoryBox" style="font-size:12px;color:var(--muted);">No history found.</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom-dock">
+    <div id="stickyAutoAdBar" class="sticky-auto-ad" onclick="openConfiguredStickyAdUrl()">
+      <div style="display:flex;align-items:center;gap:7px;overflow:hidden;">
+        <span class="ad-tag">AUTO AD</span>
+        <span id="stickyAdText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;">
+          Nova Coin Partner Banner — Auto rotating sponsor display
+        </span>
+      </div>
+      <span id="stickyAdCounter" style="color:var(--muted);font-size:10px;flex-shrink:0;">#1</span>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="mining" onclick="switchTab('mining')" data-i18n="navMining">⚡ MINING</button>
+      <button class="nav-btn" data-tab="tasks" onclick="switchTab('tasks')" data-i18n="navTasks">📋 TASKS</button>
+      <button class="nav-btn" data-tab="refer" onclick="switchTab('refer')" data-i18n="navRefer">👥 REFER</button>
+      <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')" data-i18n="navWallet">💳 WALLET</button>
+    </nav>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://nancplfylvluikpqshgc.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_hII6UITAjiz_Y6hYnvaA1A_SRQz4sv6";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const I18N = {
+      bn: {
+        idPrefix: "আইডি",
+        balanceLbl: "ব্যালেন্স",
+        miningHead: "⚡ প্রো মাইনিং রিগ",
+        coreRigTag: "কোয়ান্টাম ফ্রি রিগ",
+        freeRigName: "নোভা মাইনার প্রো v2.0",
+        hashLbl: "লাইভ হ্যাশরেট",
+        cycleRewLbl: "সাইকেল রিওয়ার্ড",
+        upgradeBtn: "আপগ্রেড",
+        checkinTitle: "📅 দৈনিক ৭-দিনের চেক-ইন",
+        checkinBtn: "ডেইলি বোনাস নিন",
+        minerStoreTitle: "মাইনার স্টোর",
+        minerStoreSub: "মাইনার কিনুন ও ধাপে ধাপে PP আয় করুন",
+        storeBtn: "স্টোর",
+        promoTitle: "দৈনিক প্রোমো কোড বোনাস",
+        promoSub: "ডেইলি কোড বা রেড প্যাকেট লিখুন",
+        claimBtn: "ক্লেইম",
+        tasksHead: "PP কয়েন মিশন",
+        tasksSub: "প্রতিটি টাস্ক বা অ্যাডের জন্য আলাদা টাইমার ও কুলডাউন রয়েছে",
+        adSecLbl: "অ্যাড নেটওয়ার্ক টাস্ক",
+        socialSecLbl: "ওয়েবসাইট ও সোশ্যাল টাস্ক",
+        referHead: "রেফারেল নেটওয়ার্ক",
+        referSub: "বন্ধুদের আমন্ত্রণ জানান ও বোনাস নিন",
+        totalRefsLbl: "মোট রেফারেল",
+        unlockWdLbl: "উইথড্র লক স্ট্যাটাস",
+        refRewTag: "রেফারেল রিওয়ার্ড",
+        refShareDesc: "লিংক শেয়ার করে বন্ধু যুক্ত করলে তাৎক্ষণিক PP বোনাস পাবেন।",
+        copyBtn: "কপি",
+        shareBtn: "বন্ধুদের শেয়ার করুন",
+        lbBtn: "🏆 টপ লিডারবোর্ড দেখুন",
+        statusBtn: "👥 আমার রেফারেল স্ট্যাটাস",
+        walletHead: "ওয়ালেট ও নোভা কার্ড",
+        walletSub: "৩D কার্ড, USDT ও PP ব্যালেন্স এবং লেনদেন",
+        cardPpLbl: "PP কয়েন ব্যালেন্স",
+        cardUsdtLbl: "USDT ব্যালেন্স",
+        depTab: "ডিপোজিট USDT",
+        wdTab: "উইথড্র PP",
+        depFormTitle: "ডিপোজিট USDT (BINANCE PAY UID)",
+        copyUidBtn: "UID কপি",
+        submitDepBtn: "ডিপোজিট রিকোয়েস্ট পাঠান",
+        savedUidLbl: "সেভ করা BINANCE PAY UID",
+        selectAmtLbl: "পরিমাণ নির্বাচন করুন (PP)",
+        wdNote: "সর্বনিম্ন উইথড্র: ১০,০০০ PP • রিজেক্ট হলে ব্যালেন্স ফেরত দেওয়া হয়।",
+        wdSubmitBtn: "BINANCE দিয়ে উইথড্র করুন",
+        txHistLbl: "সাম্প্রতিক লেনদেন (ডিপোজিট ও উইথড্র)",
+        navMining: "⚡ মাইনিং",
+        navTasks: "📋 টাস্ক",
+        navRefer: "👥 রেফার",
+        navWallet: "💳 ওয়ালেট"
+      },
+      en: {
+        idPrefix: "ID",
+        balanceLbl: "BALANCE",
+        miningHead: "⚡ PRO MINING RIGS",
+        coreRigTag: "QUANTUM FREE RIG",
+        freeRigName: "Nova Miner Pro v2.0",
+        hashLbl: "LIVE HASHRATE",
+        cycleRewLbl: "CYCLE REWARD",
+        upgradeBtn: "UPGRADE",
+        checkinTitle: "📅 DAILY 7-DAY CHECK-IN",
+        checkinBtn: "CLAIM DAILY BONUS",
+        minerStoreTitle: "MINER STORE",
+        minerStoreSub: "Buy premium miners & earn PP progressively",
+        storeBtn: "STORE",
+        promoTitle: "DAILY PROMO CODE BONUS",
+        promoSub: "ENTER DAILY CODE OR RED PACKET",
+        claimBtn: "CLAIM",
+        tasksHead: "EARN PP MISSIONS",
+        tasksSub: "Each task or ad has its own individual timer & cooldown",
+        adSecLbl: "AD NETWORKS TASKS",
+        socialSecLbl: "WEBSITE & SOCIAL TASKS",
+        referHead: "REFERRAL NETWORK",
+        referSub: "Invite friends, unlock withdrawal & grow your rigs",
+        totalRefsLbl: "TOTAL REFERRALS",
+        unlockWdLbl: "UNLOCK WITHDRAWAL",
+        refRewTag: "REFERRAL REWARD",
+        refShareDesc: "Share your invite link with friends to earn instant PP bonus.",
+        copyBtn: "COPY",
+        shareBtn: "SHARE WITH FRIENDS",
+        lbBtn: "🏆 View Top Leaderboard",
+        statusBtn: "👥 My Referral Status",
+        walletHead: "WALLET & NOVA CARD",
+        walletSub: "3D Card, USDT & PP balance and transactions",
+        cardPpLbl: "PP COIN BALANCE",
+        cardUsdtLbl: "USDT BALANCE",
+        depTab: "DEPOSIT USDT",
+        wdTab: "WITHDRAW PP",
+        depFormTitle: "DEPOSIT USDT (BINANCE PAY UID)",
+        copyUidBtn: "COPY UID",
+        submitDepBtn: "SUBMIT DEPOSIT REQUEST",
+        savedUidLbl: "SAVED BINANCE PAY UID",
+        selectAmtLbl: "SELECT AMOUNT (PP)",
+        wdNote: "Min withdraw: 10,000 PP • Refunded automatically if rejected.",
+        wdSubmitBtn: "WITHDRAW VIA BINANCE",
+        txHistLbl: "RECENT TRANSACTIONS (DEPOSIT & WITHDRAW)",
+        navMining: "⚡ MINING",
+        navTasks: "📋 TASKS",
+        navRefer: "👥 REFER",
+        navWallet: "💳 WALLET"
+      }
+    };
+
+    let currentLang = localStorage.getItem("nova_lang") || "bn";
+    let currentTheme = localStorage.getItem("nova_theme") || "dark";
+
+    const refQuery = new URLSearchParams(window.location.search).get("ref");
+    const userId = localStorage.getItem("nova_uid") || String(Math.floor(100000000 + Math.random() * 900000000));
+    localStorage.setItem("nova_uid", userId);
+    document.getElementById("uidLabel").textContent = userId;
+    document.getElementById("cardHolderId").textContent = userId;
+
+    const cleanUrl = window.location.href.split("?")[0];
+    document.getElementById("refUrlInput").value = `${cleanUrl}?ref=${encodeURIComponent(userId)}`;
+
+    const fallbackAds = [
+      { id: "ad1", name: "Monetag Ads", reward: 50, cooldown_sec: 30, url: "https://example.com" },
+      { id: "ad2", name: "Adexium Ads", reward: 50, cooldown_sec: 45, url: "https://example.com" },
+      { id: "ad3", name: "GigaPub Ads", reward: 50, cooldown_sec: 60, url: "https://example.com" },
+      { id: "ad4", name: "TadsAds Task", reward: 50, cooldown_sec: 40, url: "https://example.com" }
+    ];
+
+    const fallbackMiners = [
+      { id: "m1", tier: "TIER 01 • PRO", name: "Miner #1 Starter", validity: "48 Hours", reward_cycle: "200 / 15 Min", daily_pp: 19200, cost: 0.12 },
+      { id: "m2", tier: "TIER 02 • PRO", name: "Miner #2 Pro", validity: "72 Hours", reward_cycle: "200 / 15 Min", daily_pp: 19200, cost: 0.15 },
+      { id: "m3", tier: "TIER 03 • VIP", name: "Miner #3 VIP Ultra", validity: "72 Hours", reward_cycle: "250 / 15 Min", daily_pp: 24000, cost: 0.20 }
+    ];
+
+    const nonEarningAutoAds = [
+      { title: "Nova Cloud Sponsor", desc: "Continuous non-earning partner banner display" },
+      { title: "Web3 Node Spotlight", desc: "Featured ecosystem announcement (no PP reward)" },
+      { title: "Nova Pay Network", desc: "Automated sponsor rotation slot" }
+    ];
+
+    let appCfg = {
+      app_name: "NOVA COIN",
+      banner_text: "Welcome to Nova Coin! Complete missions & claim free mining rewards.",
+      maintenance_mode: false,
+      maintenance_msg: "App is currently under scheduled maintenance. Please check back shortly.",
+      dynamic_tasks: [],
+      ad_network_tasks: fallbackAds,
+      miner_packages: fallbackMiners,
+      extra_mining_rigs: [],
+      referral_lock_enabled: false,
+      required_referrals: 4,
+      referral_bonus_pp: 100,
+      free_mining_enabled: true,
+      free_mining_minutes: 15,
+      free_mining_reward_pp: 20,
+      promo_code: "NOVA100",
+      promo_reward_pp: 100,
+      withdraw_presets: [10000, 20000],
+      min_withdraw_pp: 10000,
+      admin_binance_uid: "929789732",
+      sticky_auto_ad_enabled: true,
+      sticky_ad_interval_sec: 6,
+      popup_auto_ad_enabled: true,
+      popup_ad_interval_sec: 28,
+      popup_ad_lock_sec: 5,
+      sticky_ad_url: "",
+      popup_ad_url: ""
+    };
+
+    let userObj = {
+      telegram_user_id: userId,
+      pp_coins: 0,
+      usdt_balance: 0,
+      referrals_count: 0
+    };
+
+    let selectedPreset = 10000;
+    let stickyAdIdx = 0;
+    let popupTimerInterval = null;
+    let purchasedRigRecords = [];
+    let activePackageLocks = {};
+    let isMutatingUser = false;
+
+    function openPromoModal() {
+      document.getElementById("promoModal").classList.add("show");
+    }
+
+    async function redeemPromoFromModal() {
+      const modalInp = document.getElementById("promoModalField");
+      const mainInp = document.getElementById("promoCodeField");
+      mainInp.value = modalInp.value;
+      await redeemPromo();
+      modalInp.value = mainInp.value;
+      if (!mainInp.value) closeModal("promoModal");
+    }
+
+    function getLocalPkgLockMap() {
+      try {
+        const raw = localStorage.getItem("nova_pkg_locks_" + userId);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function setLocalPkgLock(pkgId, expiryMs) {
+      const map = getLocalPkgLockMap();
+      map[pkgId] = expiryMs;
+      localStorage.setItem("nova_pkg_locks_" + userId, JSON.stringify(map));
+    }
+
+    function parseValidityToMs(validityText) {
+      const text = String(validityText || "48 Hours").trim().toLowerCase();
+      const match = text.match(/(\d+(?:\.\d+)?)/);
+      const num = match ? parseFloat(match[1]) : 48;
+      if (isNaN(num) || num <= 0) return 48 * 3600 * 1000;
+      if (text.includes("min")) return num * 60 * 1000;
+      if (text.includes("day") || text.includes("দিন")) return num * 24 * 3600 * 1000;
+      if (text.includes("sec") || text.includes("সেক")) return num * 1000;
+      return num * 3600 * 1000;
+    }
+
+    function parseCycleMinutes(cycleText) {
+      const text = String(cycleText || "15 Min").toLowerCase();
+      const match = text.match(/(\d+(?:\.\d+)?)\s*(?:min|মিনিট|m)/);
+      const mins = match ? parseFloat(match[1]) : 15;
+      return isNaN(mins) || mins <= 0 ? 15 : mins;
+    }
+
+    function formatRemainingHms(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m ${String(sec).padStart(2, "0")}s`;
+      return `${String(m).padStart(2, "0")}m ${String(sec).padStart(2, "0")}s`;
+    }
+
+    function computeAccruedSummary(rec, nowMs = Date.now()) {
+      const startedMs = new Date(rec.started_at || rec.created_at || nowMs).getTime();
+      const expiresMs = new Date(rec.expires_at).getTime();
+      const totalDurationMs = Math.max(1000, expiresMs - startedMs);
+      const effectiveNowMs = Math.min(nowMs, expiresMs);
+      const elapsedMs = Math.max(0, effectiveNowMs - startedMs);
+      const progressRatio = Math.min(1, Math.max(0, elapsedMs / totalDurationMs));
+
+      const totalPp = Number(rec.total_pp || 0);
+      const claimedPp = Number(rec.claimed_pp || 0);
+      const maxUnlockedPp = totalPp * progressRatio;
+      const claimableNow = Math.max(0, Math.floor(Math.min(totalPp - claimedPp, maxUnlockedPp - claimedPp)));
+      const remainingSec = Math.max(0, Math.ceil((expiresMs - nowMs) / 1000));
+
+      return {
+        totalPp,
+        claimedPp,
+        claimableNow,
+        progressPct: Math.round(progressRatio * 100),
+        remainingSec,
+        isExpired: nowMs >= expiresMs
+      };
+    }
+
+    async function loadPurchasedPackages() {
+      const now = Date.now();
+      const mergedLocks = {};
+      const localMap = getLocalPkgLockMap();
+      Object.entries(localMap).forEach(([k, exp]) => {
+        if (Number(exp) > now) mergedLocks[k] = Number(exp);
+      });
+
+      const { data, error } = await db
+        .from("user_miner_purchases")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+      if (!error && Array.isArray(data)) {
+        purchasedRigRecords = data;
+        data.forEach(row => {
+          const expMs = new Date(row.expires_at).getTime();
+          if (!isNaN(expMs) && expMs > now) {
+            mergedLocks[row.package_id] = Math.max(mergedLocks[row.package_id] || 0, expMs);
+          }
+        });
+      } else {
+        purchasedRigRecords = [];
+      }
+
+      activePackageLocks = mergedLocks;
+      localStorage.setItem("nova_pkg_locks_" + userId, JSON.stringify(mergedLocks));
+    }
+
+    function getVisibleActiveRigs() {
+      const now = Date.now();
+      return (purchasedRigRecords || []).filter(rec => {
+        const expMs = new Date(rec.expires_at).getTime();
+        const totalPp = Number(rec.total_pp || 0);
+        const claimedPp = Number(rec.claimed_pp || 0);
+        return (!isNaN(expMs) && expMs > now) || (claimedPp < totalPp);
+      });
+    }
+
+    function buildSingleProRigCardHtml(rec, idx, now = Date.now()) {
+      const s = computeAccruedSummary(rec, now);
+      const themeClass = `pro-theme-${idx % 3}`;
+      const canClaim = s.claimableNow > 0;
+
+      return `
+        <div class="active-rig-3d-card" data-rig-card-id="${esc(rec.id)}">
+          <div class="active-rig-3d-inner ${themeClass}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="min-width:0;">
+                <small style="font-size:9.5px;letter-spacing:0.8px;opacity:0.88;font-weight:800;display:block;">${esc(rec.tier || "PRO PLAN")}</small>
+                <strong style="display:block;font-size:15px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(rec.package_name || rec.package_id)}</strong>
+              </div>
+              <span data-rig-timer style="font-size:11px;font-weight:800;background:rgba(0,0,0,0.28);padding:4px 9px;border-radius:999px;white-space:nowrap;flex-shrink:0;">
+                ${s.remainingSec > 0 ? formatRemainingHms(s.remainingSec) : (currentLang === "bn" ? "মেয়াদ শেষ" : "EXPIRED")}
+              </span>
+            </div>
+
+            <div class="rig-card-grid">
+              <div class="rig-glass-stat">
+                <small>${currentLang === "bn" ? "মোট প্যাকেজ PP" : "TOTAL PP"}</small>
+                <strong data-rig-total>${s.totalPp.toLocaleString()}</strong>
+              </div>
+              <div class="rig-glass-stat">
+                <small>${currentLang === "bn" ? "নেওয়া হয়েছে" : "CLAIMED"}</small>
+                <strong data-rig-claimed>${s.claimedPp.toLocaleString()}</strong>
+              </div>
+              <div class="rig-glass-stat">
+                <small>${currentLang === "bn" ? "এখন ক্লেইমযোগ্য" : "READY TO CLAIM"}</small>
+                <strong data-rig-ready style="color:#fde047;">+${s.claimableNow.toLocaleString()}</strong>
+              </div>
+            </div>
+
+            <div class="rig-progress-wrap" style="margin:8px 0 10px;background:rgba(255,255,255,0.16);">
+              <div data-rig-bar class="rig-progress-bar" style="width:${s.progressPct}%;background:linear-gradient(90deg,#fde047,#4ade80);"></div>
+            </div>
+
+            <div class="rig-action-row">
+              <button data-rig-btn class="${canClaim ? "btn-gold" : "btn-dark"} w-full" ${canClaim ? "" : "disabled"} onclick="claimAccruedMinerRewards('${esc(rec.id)}')">
+                ${canClaim
+                  ? (currentLang === "bn" ? `জমা হওয়া +${s.claimableNow.toLocaleString()} PP ক্লেইম করুন` : `CLAIM ACCRUED +${s.claimableNow.toLocaleString()} PP`)
+                  : (currentLang === "bn" ? "ধাপে ধাপে PP জমা হচ্ছে..." : "ACCRUING PP STEP BY STEP...")}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActivePurchasedRigCards() {
+      const container = document.getElementById("activePurchasedRigsSection");
+      if (!container) return;
+
+      const activeList = getVisibleActiveRigs();
+      if (!activeList.length) {
+        container.innerHTML = "";
+        return;
+      }
+
+      const existingIds = Array.from(container.querySelectorAll("[data-rig-card-id]")).map(el => el.getAttribute("data-rig-card-id"));
+      const targetIds = activeList.map(r => String(r.id));
+
+      if (existingIds.length !== targetIds.length || existingIds.some((id, idx) => id !== targetIds[idx])) {
+        const now = Date.now();
+        container.innerHTML = `
+          <div class="sec-title">
+            <h2>${currentLang === "bn" ? "💎 সক্রিয় প্রো মাইনার কার্ডসমূহ" : "💎 ACTIVE PRO MINER CARDS"}</h2>
+            <p>${currentLang === "bn" ? "মেয়াদ অনুযায়ী ধাপে ধাপে জমা হওয়া PP ক্লেইম করুন" : "Claim progressively accrued PP over package validity"}</p>
+          </div>
+        ` + activeList.map((rec, idx) => buildSingleProRigCardHtml(rec, idx, now)).join("");
+      } else {
+        updateActiveRigCardValuesOnly();
+      }
+    }
+
+    function updateActiveRigCardValuesOnly() {
+      const activeList = getVisibleActiveRigs();
+      const now = Date.now();
+      activeList.forEach(rec => {
+        const cardEl = document.querySelector(`[data-rig-card-id="${CSS.escape(String(rec.id))}"]`);
+        if (!cardEl) return;
+        const s = computeAccruedSummary(rec, now);
+        const timerEl = cardEl.querySelector("[data-rig-timer]");
+        const claimedEl = cardEl.querySelector("[data-rig-claimed]");
+        const readyEl = cardEl.querySelector("[data-rig-ready]");
+        const barEl = cardEl.querySelector("[data-rig-bar]");
+        const btnEl = cardEl.querySelector("[data-rig-btn]");
+
+        if (timerEl) {
+          timerEl.textContent = s.remainingSec > 0 ? formatRemainingHms(s.remainingSec) : (currentLang === "bn" ? "মেয়াদ শেষ" : "EXPIRED");
+        }
+        if (claimedEl) claimedEl.textContent = s.claimedPp.toLocaleString();
+        if (readyEl) readyEl.textContent = `+${s.claimableNow.toLocaleString()}`;
+        if (barEl) barEl.style.width = `${s.progressPct}%`;
+        if (btnEl) {
+          const canClaim = s.claimableNow > 0;
+          btnEl.disabled = !canClaim;
+          btnEl.className = `${canClaim ? "btn-gold" : "btn-dark"} w-full`;
+          btnEl.textContent = canClaim
+            ? (currentLang === "bn" ? `জমা হওয়া +${s.claimableNow.toLocaleString()} PP ক্লেইম করুন` : `CLAIM ACCRUED +${s.claimableNow.toLocaleString()} PP`)
+            : (currentLang === "bn" ? "ধাপে ধাপে PP জমা হচ্ছে..." : "ACCRUING PP STEP BY STEP...");
+        }
+      });
+    }
+
+    async function claimAccruedMinerRewards(purchaseId) {
+      if (!purchaseId) return;
+      const { data, error } = await db.rpc("claim_miner_package_pp", {
+        p_purchase_id: purchaseId,
+        p_user_id: userId
+      });
+
+      if (error) {
+        return toast(currentLang === "bn" ? "PP ক্লেইম করতে সমস্যা হয়েছে" : "Failed to claim accrued PP");
+      }
+
+      if (data && data.ok && Number(data.claimed_now || 0) > 0) {
+        const gained = Number(data.claimed_now);
+        userObj.pp_coins = Number(userObj.pp_coins || 0) + gained;
+        await loadPurchasedPackages();
+        renderBalancesOnly();
+        renderActivePurchasedRigCards();
+        toast(currentLang === "bn" ? `+${gained.toLocaleString()} PP ব্যালেন্সে যুক্ত হয়েছে!` : `+${gained.toLocaleString()} PP claimed!`);
+      } else {
+        toast(currentLang === "bn" ? "এখনও নতুন PP জমা হয়নি" : "No new accrued PP ready yet");
+      }
+    }
+
+    function renderBalancesOnly() {
+      const pp = Number(userObj.pp_coins || 0);
+      const usdt = Number(userObj.usdt_balance || 0);
+      document.getElementById("ppBalanceTop").textContent = `${pp.toFixed(2)} PP`;
+      document.getElementById("cardPpBal").textContent = `${pp.toFixed(2)} PP`;
+      document.getElementById("cardUsdtBal").textContent = `$${usdt.toFixed(2)}`;
+    }
+
+    function applyI18n() {
+      const dict = I18N[currentLang] || I18N.bn;
+      document.documentElement.lang = currentLang;
+      document.getElementById("langBnBtn").classList.toggle("active", currentLang === "bn");
+      document.getElementById("langEnBtn").classList.toggle("active", currentLang === "en");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem("nova_lang", lang);
+      applyI18n();
+      renderAll();
+    }
+
+    function setTheme(theme) {
+      currentTheme = theme === "light" ? "light" : "dark";
+      localStorage.setItem("nova_theme", currentTheme);
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      document.getElementById("themeDarkBtn").classList.toggle("active", currentTheme === "dark");
+      document.getElementById("themeLightBtn").classList.toggle("active", currentTheme === "light");
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function formatTimer(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function getItemRemainingSec(storageKey, cooldownSec) {
+      const cdMs = Math.max(5, Number(cooldownSec || 30)) * 1000;
+      const last = Number(localStorage.getItem(storageKey) || 0);
+      const remMs = cdMs - (Date.now() - last);
+      return remMs > 0 ? Math.ceil(remMs / 1000) : 0;
+    }
+
+    function startSplash() {
+      let pct = 14;
+      const bar = document.getElementById("splashBar");
+      const txt = document.getElementById("splashPct");
+      const timer = setInterval(() => {
+        pct = Math.min(100, pct + 29);
+        bar.style.width = pct + "%";
+        txt.textContent = pct + "%";
+        if (pct >= 100) {
+          clearInterval(timer);
+          setTimeout(() => document.getElementById("splashScreen").classList.add("hide"), 180);
+        }
+      }, 130);
+    }
+
+    function switchTab(tab) {
+      ["mining", "tasks", "refer", "wallet"].forEach(k => {
+        document.getElementById("view-" + k).classList.toggle("hidden", k !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      if (tab === "wallet") refreshTransactionLedgerView();
+      if (tab === "tasks") updateIndividualTaskTimers();
+    }
+
+    async function openStore() {
+      await loadPurchasedPackages();
+      renderStore();
+      document.getElementById("storeModal").classList.add("show");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("show");
+    }
+
+    function switchWalletTab(mode) {
+      const isDep = mode === "deposit";
+      document.getElementById("depositSection").classList.toggle("hidden", !isDep);
+      document.getElementById("withdrawSection").classList.toggle("hidden", isDep);
+      document.getElementById("tabDepBtn").className = isDep ? "btn-green" : "btn-dark";
+      document.getElementById("tabWdBtn").className = !isDep ? "btn-green" : "btn-dark";
+    }
+
+    function initSavedBinanceUid() {
+      const saved = localStorage.getItem("nova_user_binance_uid") || "";
+      const inp = document.getElementById("userBinanceUid");
+      const btn = document.getElementById("uidSaveEditBtn");
+      const msg = document.getElementById("uidStatusMsg");
+      document.getElementById("cardUidText").textContent = saved || "Not Set";
+      if (saved) {
+        inp.value = saved;
+        inp.readOnly = true;
+        btn.textContent = currentLang === "bn" ? "এডিট" : "EDIT";
+        msg.textContent = currentLang === "bn" ? "UID সেভ করা আছে" : "UID Saved";
+      } else {
+        inp.readOnly = false;
+        btn.textContent = currentLang === "bn" ? "সেভ" : "SAVE";
+        msg.textContent = "";
+      }
+    }
+
+    function saveOrEditUserUid() {
+      const inp = document.getElementById("userBinanceUid");
+      const btn = document.getElementById("uidSaveEditBtn");
+      const msg = document.getElementById("uidStatusMsg");
+      if (inp.readOnly) {
+        inp.readOnly = false;
+        inp.focus();
+        btn.textContent = currentLang === "bn" ? "সেভ" : "SAVE";
+        msg.textContent = currentLang === "bn" ? "UID পরিবর্তন হচ্ছে..." : "Editing UID...";
+      } else {
+        const val = inp.value.trim();
+        if (!val) return toast(currentLang === "bn" ? "Binance Pay UID লিখুন" : "Enter your Binance Pay UID");
+        localStorage.setItem("nova_user_binance_uid", val);
+        document.getElementById("cardUidText").textContent = val;
+        inp.readOnly = true;
+        btn.textContent = currentLang === "bn" ? "এডিট" : "EDIT";
+        msg.textContent = currentLang === "bn" ? "UID সেভ করা আছে" : "UID Saved";
+        toast(currentLang === "bn" ? "Binance Pay UID সেভ হয়েছে" : "Binance Pay UID saved");
+      }
+    }
+
+    function copyAdminUid() {
+      const uid = appCfg.admin_binance_uid || "929789732";
+      navigator.clipboard?.writeText(uid).catch(() => {});
+      toast("Admin UID copied: " + uid);
+    }
+
+    function updateFreeRigCountdown() {
+      const btn = document.getElementById("claimFreeBtn");
+      const badge = document.getElementById("freeRigBadge");
+      const bar = document.getElementById("freeRigBar");
+      const mins = Math.max(1, Number(appCfg.free_mining_minutes || 15));
+      const rew = Number(appCfg.free_mining_reward_pp || 20);
+
+      if (!appCfg.free_mining_enabled) {
+        badge.textContent = currentLang === "bn" ? "বন্ধ" : "PAUSED";
+        btn.disabled = true;
+        btn.textContent = currentLang === "bn" ? "বন্ধ আছে" : "PAUSED";
+        bar.style.width = "0%";
+        return;
+      }
+
+      const totalMs = mins * 60000;
+      const last = Number(localStorage.getItem("nova_free_mine_ts") || 0);
+      const elapsed = Date.now() - last;
+
+      if (elapsed >= totalMs) {
+        badge.textContent = currentLang === "bn" ? "রেডি" : "READY";
+        btn.disabled = false;
+        btn.textContent = currentLang === "bn" ? `+${rew} PP ক্লেইম করুন` : `CLAIM +${rew} PP`;
+        bar.style.width = "100%";
+      } else {
+        const remSec = Math.ceil((totalMs - elapsed) / 1000);
+        const pct = Math.min(100, Math.max(5, Math.round((elapsed / totalMs) * 100)));
+        badge.textContent = formatTimer(remSec);
+        btn.disabled = true;
+        btn.textContent = currentLang === "bn" ? `পরবর্তী ${formatTimer(remSec)}` : `NEXT IN ${formatTimer(remSec)}`;
+        bar.style.width = pct + "%";
+      }
+    }
+
+    function renderCheckin() {
+      const grid = document.getElementById("checkinGrid");
+      const btn = document.getElementById("checkinBtn");
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const lastDay = localStorage.getItem("nova_checkin_last") || "";
+      const streak = Number(localStorage.getItem("nova_checkin_streak") || 0);
+
+      grid.innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const dNum = i + 1;
+        const done = dNum <= streak;
+        return `<div class="day-pill ${done ? "done" : ""}">D${dNum}<br>+${dNum * 15}</div>`;
+      }).join("");
+
+      if (lastDay === todayKey) {
+        btn.disabled = true;
+        btn.textContent = currentLang === "bn" ? "আজকের বোনাস নেওয়া হয়েছে ✓" : "CLAIMED TODAY ✓";
+      } else {
+        btn.disabled = false;
+        btn.textContent = currentLang === "bn" ? "ডেইলি বোনাস নিন" : "CLAIM DAILY BONUS";
+      }
+    }
+
+    async function claimDailyCheckin() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem("nova_checkin_last") === todayKey) return;
+      const streak = (Number(localStorage.getItem("nova_checkin_streak") || 0) % 7) + 1;
+      const rew = streak * 15;
+      localStorage.setItem("nova_checkin_last", todayKey);
+      localStorage.setItem("nova_checkin_streak", String(streak));
+      userObj.pp_coins = Number(userObj.pp_coins || 0) + rew;
+      renderBalancesOnly();
+      renderCheckin();
+      await syncUser();
+      toast(`Day ${streak}: +${rew} PP!`);
+    }
+
+    function openConfiguredStickyAdUrl() {
+      const url = String(appCfg.sticky_ad_url || "").trim();
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function openConfiguredPopupAdUrl() {
+      const url = String(appCfg.popup_ad_url || "").trim();
+      if (url) window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function rotateStickyAutoAd() {
+      const bar = document.getElementById("stickyAutoAdBar");
+      if (appCfg.sticky_auto_ad_enabled === false) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+      const item = nonEarningAutoAds[stickyAdIdx % nonEarningAutoAds.length];
+      const customUrl = String(appCfg.sticky_ad_url || "").trim();
+      document.getElementById("stickyAdText").textContent = customUrl
+        ? `${item.title} — ${customUrl}`
+        : `${item.title} — ${item.desc}`;
+      document.getElementById("stickyAdCounter").textContent = `#${(stickyAdIdx % nonEarningAutoAds.length) + 1}`;
+      stickyAdIdx++;
+    }
+
+    function triggerPopupAutoAd() {
+      if (appCfg.popup_auto_ad_enabled === false) return;
+      if (document.getElementById("popupAdModal").classList.contains("show")) return;
+
+      const item = nonEarningAutoAds[Math.floor(Math.random() * nonEarningAutoAds.length)];
+      const customUrl = String(appCfg.popup_ad_url || "").trim();
+      document.getElementById("popupAdTitle").textContent = item.title;
+      document.getElementById("popupAdDesc").textContent = customUrl
+        ? `Tap banner to visit partner link (${customUrl})`
+        : item.desc;
+
+      let sec = Math.max(3, Number(appCfg.popup_ad_lock_sec || 5));
+      const btn = document.getElementById("closePopupAdBtn");
+      const cdEl = document.getElementById("popupAdCountdown");
+      btn.disabled = true;
+      btn.textContent = `PLEASE WAIT (${sec}s)`;
+      cdEl.textContent = `${sec}s`;
+      document.getElementById("popupAdModal").classList.add("show");
+
+      clearInterval(popupTimerInterval);
+      popupTimerInterval = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(popupTimerInterval);
+          btn.disabled = false;
+          btn.className = "btn-green w-full";
+          btn.textContent = "CLOSE AD";
+          cdEl.textContent = "READY";
+        } else {
+          btn.textContent = `PLEASE WAIT (${sec}s)`;
+          cdEl.textContent = `${sec}s`;
+        }
+      }, 1000);
+    }
+
+    function closePopupAd() {
+      clearInterval(popupTimerInterval);
+      const btn = document.getElementById("closePopupAdBtn");
+      btn.className = "btn-dark w-full";
+      document.getElementById("popupAdModal").classList.remove("show");
+    }
+
+    function isExtraRigEnabled(rig) {
+      if (!rig || typeof rig !== "object") return false;
+      if (rig.enabled === false || rig.active === false || rig.is_active === false) return false;
+      return true;
+    }
+
+    function getExtraRigKey(rig, idx) {
+      return String(rig.id || `${rig.name || "rig"}_${idx}`);
+    }
+
+    function getExtraRigUsage(rigKey) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      try {
+        const raw = JSON.parse(localStorage.getItem("nova_extra_rig_usage_" + userId) || "{}");
+        const entry = raw[rigKey] || {};
+        const dailyCount = entry.day === todayKey ? Number(entry.dailyCount || 0) : 0;
+        const totalCount = Number(entry.totalCount || 0);
+        const claimedPp = Number(entry.claimedPp || 0);
+        return { dailyCount, totalCount, claimedPp, day: todayKey };
+      } catch {
+        return { dailyCount: 0, totalCount: 0, claimedPp: 0, day: todayKey };
+      }
+    }
+
+    function recordExtraRigClaim(rigKey, gainedPp) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      try {
+        const raw = JSON.parse(localStorage.getItem("nova_extra_rig_usage_" + userId) || "{}");
+        const prev = raw[rigKey] || {};
+        const dailyCount = prev.day === todayKey ? Number(prev.dailyCount || 0) + 1 : 1;
+        const totalCount = Number(prev.totalCount || 0) + 1;
+        const claimedPp = Number(prev.claimedPp || 0) + Number(gainedPp || 0);
+        raw[rigKey] = { day: todayKey, dailyCount, totalCount, claimedPp };
+        localStorage.setItem("nova_extra_rig_usage_" + userId, JSON.stringify(raw));
+      } catch {}
+    }
+
+    function getExtraRigLimitStatus(rig, rigKey) {
+      const usage = getExtraRigUsage(rigKey);
+      const dailyLimit = Number(rig.daily_limit || rig.dailyLimit || 0);
+      const maxClaims = Number(rig.max_claims || rig.total_limit || rig.maxClaims || 0);
+
+      if (dailyLimit > 0 && usage.dailyCount >= dailyLimit) {
+        return {
+          blocked: true,
+          label: currentLang === "bn" ? `দৈনিক সীমা শেষ (${usage.dailyCount}/${dailyLimit})` : `DAILY LIMIT REACHED (${usage.dailyCount}/${dailyLimit})`
+        };
+      }
+      if (maxClaims > 0 && usage.totalCount >= maxClaims) {
+        return {
+          blocked: true,
+          label: currentLang === "bn" ? `মোট ক্লেইম শেষ (${usage.totalCount}/${maxClaims})` : `MAX CLAIMS REACHED (${usage.totalCount}/${maxClaims})`
+        };
+      }
+      return { blocked: false, label: "" };
+    }
+
+    function isExtraRigUnlocked(rig, idx) {
+      const cost = Number(rig.cost_usdt || rig.cost || 0);
+      if (cost <= 0) return true;
+      try {
+        const unlocked = JSON.parse(localStorage.getItem("nova_extra_rig_bought_" + userId) || "{}");
+        return Boolean(unlocked[getExtraRigKey(rig, idx)]);
+      } catch {
+        return false;
+      }
+    }
+
+    function markExtraRigUnlocked(rig, idx) {
+      try {
+        const unlocked = JSON.parse(localStorage.getItem("nova_extra_rig_bought_" + userId) || "{}");
+        unlocked[getExtraRigKey(rig, idx)] = true;
+        localStorage.setItem("nova_extra_rig_bought_" + userId, JSON.stringify(unlocked));
+      } catch {}
+    }
+
+    function renderExtraMiningRigs() {
+      const box = document.getElementById("extraMiningRigsContainer");
+      const rawRigs = Array.isArray(appCfg.extra_mining_rigs) ? appCfg.extra_mining_rigs : [];
+      const rigs = rawRigs.filter(isExtraRigEnabled);
+
+      if (!rigs.length) {
+        box.innerHTML = "";
+        return;
+      }
+
+      const now = Date.now();
+      box.innerHTML = `
+        <div class="sec-title">
+          <h2>${currentLang === "bn" ? "⚡ এক্সট্রা মাইনিং স্লটসমূহ" : "⚡ EXTRA MINING SLOTS"}</h2>
+          <p>${currentLang === "bn" ? "অ্যাডমিন নির্ধারিত টাইমার ও সীমা অনুযায়ী ক্লেইম করুন" : "Claim according to admin-configured timer & limits"}</p>
+        </div>
+      ` + rigs.map((r, i) => {
+        const rigKey = getExtraRigKey(r, i);
+        const mins = Math.max(1, Number(r.minutes || r.cycle_minutes || r.cooldown_minutes || 30));
+        const rew = Number(r.reward_pp || r.cycle_reward_pp || 0);
+        const costUsdt = Number(r.cost_usdt || r.cost || 0);
+        const unlocked = isExtraRigUnlocked(r, i);
+        const cdMs = mins * 60000;
+        const last = Number(localStorage.getItem("nova_extra_rig_" + rigKey) || 0);
+        const elapsed = Math.max(0, now - last);
+        const remSec = Math.max(0, Math.ceil((cdMs - elapsed) / 1000));
+        const progressPct = Math.min(100, Math.max(4, Math.round((elapsed / cdMs) * 100)));
+        const usage = getExtraRigUsage(rigKey);
+        const limitSt = getExtraRigLimitStatus(r, rigKey);
+        const themeClass = `pro-theme-${(i + 1) % 3}`;
+
+        const dailyLimit = Number(r.daily_limit || r.dailyLimit || 0);
+        const maxClaims = Number(r.max_claims || r.total_limit || r.maxClaims || 0);
+        const limitText = dailyLimit > 0
+          ? `${usage.dailyCount}/${dailyLimit} (${currentLang === "bn" ? "আজ" : "Today"})`
+          : (maxClaims > 0 ? `${usage.totalCount}/${maxClaims}` : (currentLang === "bn" ? "সীমাহীন" : "Unlimited"));
+
+        let actionBtnHtml = "";
+        if (!unlocked && costUsdt > 0) {
+          actionBtnHtml = `
+            <button id="extra_rig_btn_${i}" class="btn-gold w-full" onclick="buyExtraRig(${i})">
+              ${currentLang === "bn" ? `স্লট কিনুন • $${costUsdt.toFixed(2)} USDT` : `BUY SLOT • $${costUsdt.toFixed(2)} USDT`}
+            </button>
+          `;
+        } else if (limitSt.blocked) {
+          actionBtnHtml = `
+            <button id="extra_rig_btn_${i}" class="btn-dark w-full" disabled>
+              ${esc(limitSt.label)}
+            </button>
+          `;
+        } else if (remSec > 0) {
+          actionBtnHtml = `
+            <button id="extra_rig_btn_${i}" class="btn-dark w-full" disabled>
+              ${currentLang === "bn" ? `কুলডাউন চলছে (${formatTimer(remSec)})` : `WAIT FOR COOLDOWN (${formatTimer(remSec)})`}
+            </button>
+          `;
+        } else {
+          actionBtnHtml = `
+            <button id="extra_rig_btn_${i}" class="btn-gold w-full" onclick="claimExtraRig(${i})">
+              ${currentLang === "bn" ? `ক্লেইম +${rew.toLocaleString()} PP` : `CLAIM +${rew.toLocaleString()} PP`}
+            </button>
+          `;
+        }
+
+        return `
+          <div class="active-rig-3d-card" data-extra-rig-idx="${i}">
+            <div class="active-rig-3d-inner ${themeClass}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="min-width:0;">
+                  <small style="font-size:9.5px;letter-spacing:0.8px;opacity:0.88;font-weight:800;display:block;">${esc(r.tier || "EXTRA RIG")}</small>
+                  <strong style="display:block;font-size:15px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⚡ ${esc(r.name || "Extra Rig")}</strong>
+                </div>
+                <span id="extra_rig_timer_${i}" style="font-size:11px;font-weight:800;background:rgba(0,0,0,0.28);padding:4px 9px;border-radius:999px;white-space:nowrap;flex-shrink:0;">
+                  ${remSec > 0 ? formatRemainingHms(remSec) : `+${rew} PP / ${mins}m`}
+                </span>
+              </div>
+
+              <p style="font-size:11.5px;opacity:0.86;margin:6px 0 0;">${esc(r.description || "")}</p>
+
+              <div class="rig-card-grid">
+                <div class="rig-glass-stat">
+                  <small>${currentLang === "bn" ? "সাইকেল রিওয়ার্ড" : "CYCLE PP"}</small>
+                  <strong>+${rew.toLocaleString()}</strong>
+                </div>
+                <div class="rig-glass-stat">
+                  <small>${currentLang === "bn" ? "নেওয়া হয়েছে" : "CLAIMED"}</small>
+                  <strong id="extra_rig_claimed_${i}">${usage.claimedPp.toLocaleString()}</strong>
+                </div>
+                <div class="rig-glass-stat">
+                  <small>${currentLang === "bn" ? "ক্লেইম সীমা" : "CLAIM LIMIT"}</small>
+                  <strong id="extra_rig_limit_${i}" style="color:#fde047;">${esc(limitText)}</strong>
+                </div>
+              </div>
+
+              <div class="rig-progress-wrap" style="margin:8px 0 10px;background:rgba(255,255,255,0.16);">
+                <div id="extra_rig_bar_${i}" class="rig-progress-bar" style="width:${remSec > 0 ? progressPct : 100}%;background:linear-gradient(90deg,#fde047,#4ade80);"></div>
+              </div>
+
+              <div class="rig-action-row">${actionBtnHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateExtraRigTimersOnly() {
+      const rawRigs = Array.isArray(appCfg.extra_mining_rigs) ? appCfg.extra_mining_rigs : [];
+      const rigs = rawRigs.filter(isExtraRigEnabled);
+      const now = Date.now();
+
+      rigs.forEach((r, i) => {
+        const btn = document.getElementById(`extra_rig_btn_${i}`);
+        if (!btn) return;
+        const unlocked = isExtraRigUnlocked(r, i);
+        const costUsdt = Number(r.cost_usdt || r.cost || 0);
+        if (!unlocked && costUsdt > 0) return;
+
+        const rigKey = getExtraRigKey(r, i);
+        const limitSt = getExtraRigLimitStatus(r, rigKey);
+        const mins = Math.max(1, Number(r.minutes || r.cycle_minutes || r.cooldown_minutes || 30));
+        const rew = Number(r.reward_pp || r.cycle_reward_pp || 0);
+        const cdMs = mins * 60000;
+        const last = Number(localStorage.getItem("nova_extra_rig_" + rigKey) || 0);
+        const elapsed = Math.max(0, now - last);
+        const remSec = Math.max(0, Math.ceil((cdMs - elapsed) / 1000));
+        const progressPct = Math.min(100, Math.max(4, Math.round((elapsed / cdMs) * 100)));
+
+        const timerEl = document.getElementById(`extra_rig_timer_${i}`);
+        const barEl = document.getElementById(`extra_rig_bar_${i}`);
+
+        if (timerEl) {
+          timerEl.textContent = remSec > 0 ? formatRemainingHms(remSec) : `+${rew} PP / ${mins}m`;
+        }
+        if (barEl) {
+          barEl.style.width = `${remSec > 0 ? progressPct : 100}%`;
+        }
+
+        if (limitSt.blocked) {
+          btn.disabled = true;
+          btn.className = "btn-dark w-full";
+          btn.textContent = limitSt.label;
+        } else if (remSec > 0) {
+          btn.disabled = true;
+          btn.className = "btn-dark w-full";
+          btn.textContent = currentLang === "bn" ? `কুলডাউন চলছে (${formatTimer(remSec)})` : `WAIT FOR COOLDOWN (${formatTimer(remSec)})`;
+        } else {
+          btn.disabled = false;
+          btn.className = "btn-gold w-full";
+          btn.textContent = currentLang === "bn" ? `ক্লেইম +${rew.toLocaleString()} PP` : `CLAIM +${rew.toLocaleString()} PP`;
+          btn.setAttribute("onclick", `claimExtraRig(${i})`);
+        }
+      });
+    }
+
+    async function buyExtraRig(idx) {
+      const rawRigs = Array.isArray(appCfg.extra_mining_rigs) ? appCfg.extra_mining_rigs : [];
+      const rigs = rawRigs.filter(isExtraRigEnabled);
+      const rig = rigs[idx];
+      if (!rig) return;
+
+      const costUsdt = Number(rig.cost_usdt || rig.cost || 0);
+      if (costUsdt > 0 && Number(userObj.usdt_balance || 0) < costUsdt) {
+        return toast(currentLang === "bn" ? "পর্যাপ্ত USDT ব্যালেন্স নেই" : "Insufficient USDT balance");
+      }
+
+      if (costUsdt > 0) {
+        userObj.usdt_balance = Number(userObj.usdt_balance || 0) - costUsdt;
+        renderBalancesOnly();
+        await syncUser();
+      }
+
+      markExtraRigUnlocked(rig, idx);
+      renderExtraMiningRigs();
+      toast(currentLang === "bn" ? `${rig.name} সক্রিয় হয়েছে!` : `${rig.name} unlocked!`);
+    }
+
+    async function claimExtraRig(idx) {
+      const rawRigs = Array.isArray(appCfg.extra_mining_rigs) ? appCfg.extra_mining_rigs : [];
+      const rigs = rawRigs.filter(isExtraRigEnabled);
+      const rig = rigs[idx];
+      if (!rig) return;
+
+      const rigKey = getExtraRigKey(rig, idx);
+      const limitSt = getExtraRigLimitStatus(rig, rigKey);
+      if (limitSt.blocked) {
+        return toast(limitSt.label);
+      }
+
+      const key = "nova_extra_rig_" + rigKey;
+      const cdMs = Math.max(1, Number(rig.minutes || r.cycle_minutes || r.cooldown_minutes || 30)) * 60000;
+      const last = Number(localStorage.getItem(key) || 0);
+      if (Date.now() - last < cdMs) {
+        return toast(currentLang === "bn" ? "কুলডাউন শেষ হওয়ার অপেক্ষা করুন" : "Wait for cooldown");
+      }
+
+      const rew = Number(rig.reward_pp || r.cycle_reward_pp || 0);
+      localStorage.setItem(key, String(Date.now()));
+      recordExtraRigClaim(rigKey, rew);
+      userObj.pp_coins = Number(userObj.pp_coins || 0) + rew;
+      renderBalancesOnly();
+      renderExtraMiningRigs();
+      await syncUser();
+      toast(`${rig.name}: +${rew} PP!`);
+    }
+
+    function renderAll() {
+      document.getElementById("maintScreen").classList.toggle("show", Boolean(appCfg.maintenance_mode));
+      if (appCfg.maintenance_msg) {
+        document.getElementById("maintMsg").textContent = appCfg.maintenance_msg;
+      }
+
+      const title = appCfg.app_name || "NOVA COIN";
+      document.title = title;
+      document.getElementById("topAppName").textContent = title;
+      document.getElementById("splashTitle").textContent = title + " NETWORK";
+      document.getElementById("noticeText").textContent = appCfg.banner_text || "Welcome to Nova Coin!";
+
+      renderBalancesOnly();
+      document.getElementById("adminBinanceText").textContent = appCfg.admin_binance_uid || "929789732";
+
+      const mins = Number(appCfg.free_mining_minutes || 15);
+      const rew = Number(appCfg.free_mining_reward_pp || 20);
+      document.getElementById("cycleSubtitle").textContent = currentLang === "bn"
+        ? `প্রতি ${mins} মিনিটে স্বয়ংক্রিয় মাইনিং সাইকেল`
+        : `Automated ${mins}-Minute Reward Cycles`;
+      document.getElementById("freeRigDesc").textContent = currentLang === "bn"
+        ? `প্রতি ${mins} মিনিটে ${rew} PP ক্লেইম করুন অথবা স্টোর থেকে প্রো প্যাকেজ নিন`
+        : `Claim ${rew} PP every ${mins} minutes or unlock progressive Pro rigs`;
+      document.getElementById("cycleRewText").textContent = `+${rew.toFixed(2)} PP`;
+      updateFreeRigCountdown();
+      renderActivePurchasedRigCards();
+      renderCheckin();
+
+      const refs = Number(userObj.referrals_count || 0);
+      const req = Number(appCfg.required_referrals || 4);
+      const bonus = Number(appCfg.referral_bonus_pp || 100);
+      document.getElementById("totalRefsNum").textContent = refs;
+      document.getElementById("refBonusTitle").textContent = currentLang === "bn"
+        ? `প্রতি রেফারেলে +${bonus} PP বোনাস`
+        : `+${bonus} PP Per Active Friend`;
+
+      if (appCfg.referral_lock_enabled) {
+        const left = Math.max(0, req - refs);
+        document.getElementById("withdrawLockLabel").textContent = left > 0
+          ? (currentLang === "bn" ? `${left} রেফারেল বাকি` : `${left} Referrals Needed`)
+          : (currentLang === "bn" ? "আনলকড" : "Unlocked");
+      } else {
+        document.getElementById("withdrawLockLabel").textContent = currentLang === "bn" ? "খোলা আছে" : "Open";
+      }
+
+      renderExtraMiningRigs();
+      renderAdTasks();
+      renderSocialTasks();
+      updateIndividualTaskTimers();
+      renderWithdrawPresets();
+      renderStore();
+      rotateStickyAutoAd();
+    }
+
+    function renderAdTasks() {
+      const box = document.getElementById("adTasksGrid");
+      const ads = Array.isArray(appCfg.ad_network_tasks) && appCfg.ad_network_tasks.length ? appCfg.ad_network_tasks : fallbackAds;
+      box.innerHTML = ads.map((ad, i) => {
+        const cdSec = Number(ad.cooldown_sec || 30 + i * 10);
+        return `
+          <div class="ad-card">
+            <div class="ad-badge-ic">▶</div>
+            <strong style="font-size:13px;display:block;">${esc(ad.name)}</strong>
+            <small style="color:var(--green-b);font-weight:800;display:block;margin:3px 0 2px;">+${Number(ad.reward || 50)} PP</small>
+            <span id="ad_cd_${i}" class="cd-tag">Timer: ${cdSec}s</span>
+            <button id="ad_btn_${i}" class="btn-green w-full" style="margin-top:8px;" onclick="watchAdTask(${i})">
+              ${currentLang === "bn" ? "দেখুন" : "WATCH"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSocialTasks() {
+      const box = document.getElementById("socialTasksList");
+      const list = Array.isArray(appCfg.dynamic_tasks) ? appCfg.dynamic_tasks : [];
+      if (!list.length) {
+        box.innerHTML = `<div class="card" style="color:var(--muted);font-size:12.5px;">${currentLang === "bn" ? "অ্যাডমিন থেকে এখনো কোনো টাস্ক যোগ করা হয়নি।" : "No website/social tasks added from Admin yet."}</div>`;
+        return;
+      }
+      box.innerHTML = list.map((t, i) => {
+        const cdSec = Number(t.cooldown_sec || 45);
+        return `
+          <div class="task-row">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="task-ic">TASK</div>
+              <div>
+                <strong style="font-size:13px;display:block;">${esc(t.title)}</strong>
+                <small style="color:var(--green-b);font-weight:800;">+${Number(t.reward || 0)} PP</small>
+                <span id="st_cd_${i}" class="cd-tag" style="margin-left:8px;">Timer: ${cdSec}s</span>
+              </div>
+            </div>
+            <button id="st_btn_${i}" class="btn-green" onclick="doSocialTask(${i})">${currentLang === "bn" ? "জয়েন" : "JOIN"}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateIndividualTaskTimers() {
+      const ads = Array.isArray(appCfg.ad_network_tasks) && appCfg.ad_network_tasks.length ? appCfg.ad_network_tasks : fallbackAds;
+      ads.forEach((ad, i) => {
+        const btn = document.getElementById(`ad_btn_${i}`);
+        const cdEl = document.getElementById(`ad_cd_${i}`);
+        if (!btn || !cdEl) return;
+        const cdSec = Number(ad.cooldown_sec || 30 + i * 10);
+        const key = "nova_ind_ad_" + (ad.id || ad.name || i);
+        const rem = getItemRemainingSec(key, cdSec);
+        if (rem > 0) {
+          btn.disabled = true;
+          btn.textContent = formatTimer(rem);
+          cdEl.textContent = currentLang === "bn" ? `কুলডাউন: ${formatTimer(rem)}` : `Cooldown: ${formatTimer(rem)}`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = currentLang === "bn" ? "দেখুন" : "WATCH";
+          cdEl.textContent = currentLang === "bn" ? `টাইমার: ${cdSec}s` : `Timer: ${cdSec}s`;
+        }
+      });
+
+      const list = Array.isArray(appCfg.dynamic_tasks) ? appCfg.dynamic_tasks : [];
+      list.forEach((t, i) => {
+        const btn = document.getElementById(`st_btn_${i}`);
+        const cdEl = document.getElementById(`st_cd_${i}`);
+        if (!btn || !cdEl) return;
+        const cdSec = Number(t.cooldown_sec || 45);
+        const key = "nova_ind_st_" + (t.id || t.title || i);
+        const rem = getItemRemainingSec(key, cdSec);
+        if (rem > 0) {
+          btn.disabled = true;
+          btn.textContent = formatTimer(rem);
+          cdEl.textContent = currentLang === "bn" ? `কুলডাউন: ${formatTimer(rem)}` : `Cooldown: ${formatTimer(rem)}`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = currentLang === "bn" ? "জয়েন" : "JOIN";
+          cdEl.textContent = currentLang === "bn" ? `টাইমার: ${cdSec}s` : `Timer: ${cdSec}s`;
+        }
+      });
+    }
+
+    function renderWithdrawPresets() {
+      const box = document.getElementById("presetAmountsGrid");
+      const list = Array.isArray(appCfg.withdraw_presets) && appCfg.withdraw_presets.length
+        ? appCfg.withdraw_presets
+        : [10000, 20000];
+      if (!list.includes(selectedPreset)) {
+        selectedPreset = Number(list[0]) || 10000;
+        document.getElementById("withdrawPpField").value = selectedPreset;
+      }
+      box.innerHTML = list.map(val => `
+        <button class="amt-btn ${Number(val) === selectedPreset ? "active" : ""}" onclick="selectPreset(${Number(val)})">
+          ${Number(val).toLocaleString()} PP
+        </button>
+      `).join("");
+    }
+
+    function selectPreset(val) {
+      selectedPreset = val;
+      document.getElementById("withdrawPpField").value = val;
+      renderWithdrawPresets();
+    }
+
+    function renderStore() {
+      const box = document.getElementById("storeList");
+      const list = Array.isArray(appCfg.miner_packages) && appCfg.miner_packages.length ? appCfg.miner_packages : fallbackMiners;
+      const now = Date.now();
+
+      box.innerHTML = list.map((p, i) => {
+        const pkgId = String(p.id || p.name || ("pkg_" + i));
+        const expiryMs = Number(activePackageLocks[pkgId] || 0);
+        const isLocked = expiryMs > now;
+        const remSec = Math.max(0, Math.ceil((expiryMs - now) / 1000));
+        const themeClass = `pro-theme-${i % 3}`;
+
+        const actionBtnHtml = isLocked
+          ? `<button class="btn-dark w-full" disabled>${currentLang === "bn" ? `সক্রিয় • বাকি ${formatRemainingHms(remSec)}` : `ACTIVE • ${formatRemainingHms(remSec)} LEFT`}</button>`
+          : `<button class="btn-gold w-full" onclick="executeMinerPackagePurchase(${i})">${currentLang === "bn" ? `কিনুন • $${Number(p.cost || 0).toFixed(2)} USDT` : `BUY • $${Number(p.cost || 0).toFixed(2)} USDT`}</button>`;
+
+        return `
+          <div class="pkg-card ${themeClass}" style="color:#ffffff;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div>
+                <small style="color:#fde047;font-weight:800;font-size:10px;letter-spacing:0.6px;">${esc(p.tier || "PRO MINER")}</small>
+                <strong style="font-size:15px;display:block;margin-top:2px;">${esc(p.name)}</strong>
+              </div>
+              <div style="text-align:right;">
+                <strong style="color:#4ade80;font-size:15px;">${Number(p.daily_pp || 0).toLocaleString()}</strong>
+                <small style="display:block;font-size:9.5px;opacity:0.82;">${currentLang === "bn" ? "মোট PP (ধাপে ধাপে)" : "TOTAL PP (STEPWISE)"}</small>
+              </div>
+            </div>
+            <div class="pkg-stats">
+              <div class="pkg-stat" style="background:rgba(0,0,0,0.28);color:#fff;"><small style="color:#cbd5e1;">VALIDITY</small><strong>${esc(p.validity || "48 Hours")}</strong></div>
+              <div class="pkg-stat" style="background:rgba(0,0,0,0.28);color:#fff;"><small style="color:#cbd5e1;">CYCLE</small><strong>${esc(p.reward_cycle || "Stepwise")}</strong></div>
+              <div class="pkg-stat" style="background:rgba(0,0,0,0.28);color:#fff;"><small style="color:#cbd5e1;">PRICE</small><strong>$${Number(p.cost || 0).toFixed(2)}</strong></div>
+            </div>
+            ${actionBtnHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function syncUser() {
+      isMutatingUser = true;
+      try {
+        await db.from("users").upsert({
+          telegram_user_id: userId,
+          pp_coins: Number(userObj.pp_coins || 0),
+          usdt_balance: Number(userObj.usdt_balance || 0),
+          referrals_count: Number(userObj.referrals_count || 0),
+          updated_at: new Date().toISOString()
+        }, { onConflict: "telegram_user_id" });
+      } finally {
+        setTimeout(() => { isMutatingUser = false; }, 350);
+      }
+    }
+
+    async function processReferral() {
+      if (!refQuery || refQuery === userId) return;
+      if (localStorage.getItem("nova_ref_credited")) return;
+      localStorage.setItem("nova_ref_credited", refQuery);
+
+      const bonus = Number(appCfg.referral_bonus_pp || 100);
+      const { data: inviter } = await db.from("users").select("*").eq("telegram_user_id", refQuery).maybeSingle();
+      await db.from("users").upsert({
+        telegram_user_id: refQuery,
+        pp_coins: Number(inviter?.pp_coins || 0) + bonus,
+        usdt_balance: Number(inviter?.usdt_balance || 0),
+        referrals_count: Number(inviter?.referrals_count || 0) + 1,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "telegram_user_id" });
+    }
+
+    function setupAutoAdLoops() {
+      const stickySec = Math.max(3, Number(appCfg.sticky_ad_interval_sec || 6));
+      clearInterval(window._stickyAdLoop);
+      window._stickyAdLoop = setInterval(rotateStickyAutoAd, stickySec * 1000);
+
+      const popupSec = Math.max(15, Number(appCfg.popup_ad_interval_sec || 28));
+      clearInterval(window._popupAdLoop);
+      window._popupAdLoop = setInterval(triggerPopupAutoAd, popupSec * 1000);
+    }
+
+    async function initializeNovaApplication() {
+      setTheme(currentTheme);
+      applyI18n();
+      startSplash();
+      initSavedBinanceUid();
+
+      const { data: s } = await db.from("app_settings").select("*").eq("id", "global").maybeSingle();
+      if (s) {
+        appCfg = {
+          ...appCfg,
+          ...s,
+          ...(typeof s.extra_config === "object" && s.extra_config !== null ? s.extra_config : {})
+        };
+      }
+
+      const { data: u } = await db.from("users").select("*").eq("telegram_user_id", userId).maybeSingle();
+      if (u) userObj = { ...userObj, ...u };
+      else await syncUser();
+
+      await processReferral();
+      await loadPurchasedPackages();
+      renderAll();
+      setupAutoAdLoops();
+
+      setInterval(() => {
+        updateFreeRigCountdown();
+        updateIndividualTaskTimers();
+        updateActiveRigCardValuesOnly();
+        updateExtraRigTimersOnly();
+      }, 1000);
+
+      setInterval(() => {
+        const hr = (46 + Math.random() * 8).toFixed(2);
+        document.getElementById("liveHashText").textContent = `${hr} MH/s`;
+      }, 2500);
+
+      db.channel("nova_user_live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "app_settings" }, payload => {
+          if (payload.new && payload.new.id === "global") {
+            const n = payload.new;
+            appCfg = {
+              ...appCfg,
+              ...n,
+              ...(typeof n.extra_config === "object" && n.extra_config !== null ? n.extra_config : {})
+            };
+            renderAll();
+            setupAutoAdLoops();
+            toast(currentLang === "bn" ? "অ্যাডমিন সেটিংস আপডেট হয়েছে" : "Admin updated live settings");
+          }
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "users", filter: `telegram_user_id=eq.${userId}` }, payload => {
+          if (payload.new && !isMutatingUser) {
+            userObj = { ...userObj, ...payload.new };
+            renderBalancesOnly();
+          }
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "user_miner_purchases", filter: `user_id=eq.${userId}` }, async () => {
+          await loadPurchasedPackages();
+          renderActivePurchasedRigCards();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "deposits", filter: `telegram_user_id=eq.${userId}` }, () => {
+          refreshTransactionLedgerView();
+        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "withdrawals", filter: `telegram_user_id=eq.${userId}` }, () => {
+          refreshTransactionLedgerView();
+        })
+        .subscribe();
+    }
+
+    async function claimFreeMining() {
+      if (!appCfg.free_mining_enabled) return toast("Free mining paused");
+      const cdMs = Math.max(1, Number(appCfg.free_mining_minutes || 15)) * 60000;
+      const last = Number(localStorage.getItem("nova_free_mine_ts") || 0);
+      if (Date.now() - last < cdMs) return toast("Rig is charging");
+
+      localStorage.setItem("nova_free_mine_ts", String(Date.now()));
+      const rew = Number(appCfg.free_mining_reward_pp || 20);
+      userObj.pp_coins = Number(userObj.pp_coins || 0) + rew;
+      renderBalancesOnly();
+      updateFreeRigCountdown();
+      await syncUser();
+      toast(`+${rew} PP claimed!`);
+    }
+
+    async function redeemPromo() {
+      const inp = document.getElementById("promoCodeField");
+      const code = inp.value.trim().toUpperCase();
+      if (!code) return toast("Enter promo code");
+      if (code !== String(appCfg.promo_code || "").trim().toUpperCase()) return toast("Invalid promo code");
+
+      const usedKey = "nova_promo_used_" + code;
+      if (localStorage.getItem(usedKey)) {
+        return toast(currentLang === "bn" ? "এই কোডটি ইতিমধ্যে ব্যবহার করা হয়েছে" : "Promo code already claimed");
+      }
+
+      localStorage.setItem(usedKey, "1");
+      const rew = Number(appCfg.promo_reward_pp || 100);
+      userObj.pp_coins = Number(userObj.pp_coins || 0) + rew;
+      inp.value = "";
+      renderBalancesOnly();
+      await syncUser();
+      toast(`+${rew} PP added!`);
+    }
+
+    async function watchAdTask(idx) {
+      const ads = Array.isArray(appCfg.ad_network_tasks) && appCfg.ad_network_tasks.length ? appCfg.ad_network_tasks : fallbackAds;
+      const ad = ads[idx];
+      if (!ad) return;
+      const cdSec = Number(ad.cooldown_sec || 30 + idx * 10);
+      const cdKey = "nova_ind_ad_" + (ad.id || ad.name || idx);
+      const rem = getItemRemainingSec(cdKey, cdSec);
+      if (rem > 0) {
+        return toast(currentLang === "bn" ? `এই অ্যাডের টাইমার চলছে (${formatTimer(rem)})` : `This ad timer is running (${formatTimer(rem)})`);
+      }
+
+      localStorage.setItem(cdKey, String(Date.now()));
+      updateIndividualTaskTimers();
+      if (ad.url) window.open(ad.url, "_blank", "noopener,noreferrer");
+      const rew = Number(ad.reward || 50);
+      userObj.pp_coins = Number(userObj.pp_coins || 0) + rew;
+      renderBalancesOnly();
+      await syncUser();
+      toast(`${ad.name}: +${rew} PP!`);
+    }
+
+    async function doSocialTask(idx) {
+      const task = appCfg.dynamic_tasks[idx];
+      if (!task) return;
+      const cdSec = Number(task.cooldown_sec || 45);
+      const cdKey = "nova_ind_st_" + (task.id || task.title || idx);
+      const rem = getItemRemainingSec(cdKey, cdSec);
+      if (rem > 0) {
+        return toast(currentLang === "bn" ? `এই টাস্কের কুলডাউন চলছে (${formatTimer(rem)})` : `Task cooldown active (${formatTimer(rem)})`);
+      }
+
+      localStorage.setItem(cdKey, String(Date.now()));
+      updateIndividualTaskTimers();
+      if (task.url) window.open(task.url, "_blank", "noopener,noreferrer");
+      const rew = Number(task.reward || 0);
+      userObj.pp_coins = Number(userObj.pp_coins || 0) + rew;
+      renderBalancesOnly();
+      await syncUser();
+      toast(`+${rew} PP`);
+    }
+
+    async function executeMinerPackagePurchase(idx) {
+      const list = Array.isArray(appCfg.miner_packages) && appCfg.miner_packages.length ? appCfg.miner_packages : fallbackMiners;
+      const pkg = list[idx];
+      if (!pkg) return;
+
+      const pkgId = String(pkg.id || pkg.name || ("pkg_" + idx));
+      const now = Date.now();
+      const existingExpiry = Number(activePackageLocks[pkgId] || 0);
+      if (existingExpiry > now) {
+        const leftSec = Math.ceil((existingExpiry - now) / 1000);
+        return toast(currentLang === "bn"
+          ? `এই প্যাকেজের মেয়াদ এখনও বাকি (${formatRemainingHms(leftSec)})`
+          : `Package still active (${formatRemainingHms(leftSec)} left)`);
+      }
+
+      const cost = Number(pkg.cost || 0);
+      const totalPackagePp = Number(pkg.daily_pp || 0);
+      if (Number(userObj.usdt_balance || 0) < cost) {
+        return toast(currentLang === "bn" ? "পর্যাপ্ত USDT ব্যালেন্স নেই" : "Insufficient USDT");
+      }
+
+      const durationMs = parseValidityToMs(pkg.validity);
+      const cycleMins = parseCycleMinutes(pkg.reward_cycle);
+      const startedAtIso = new Date(now).toISOString();
+      const expiryMs = now + durationMs;
+      const expiresAtIso = new Date(expiryMs).toISOString();
+
+      userObj.usdt_balance = Number(userObj.usdt_balance || 0) - cost;
+      activePackageLocks[pkgId] = expiryMs;
+      setLocalPkgLock(pkgId, expiryMs);
+
+      renderBalancesOnly();
+      await syncUser();
+
+      const { error } = await db.from("user_miner_purchases").insert({
+        user_id: userId,
+        package_id: pkgId,
+        package_name: pkg.name || pkgId,
+        tier: pkg.tier || "PRO MINER",
+        validity_text: pkg.validity || "48 Hours",
+        total_pp: totalPackagePp,
+        reward_per_cycle: Number(pkg.reward_per_cycle || 0),
+        cycle_minutes: cycleMins,
+        claimed_pp: 0,
+        started_at: startedAtIso,
+        expires_at: expiresAtIso,
+        last_claimed_at: startedAtIso,
+        status: "active"
+      });
+
+      if (error) {
+        userObj.usdt_balance = Number(userObj.usdt_balance || 0) + cost;
+        renderBalancesOnly();
+        await syncUser();
+        return toast(currentLang === "bn" ? "প্যাকেজ কেনা সম্পন্ন করা যায়নি" : "Purchase failed");
+      }
+
+      await loadPurchasedPackages();
+      renderActivePurchasedRigCards();
+      renderStore();
+      closeModal("storeModal");
+      switchTab("mining");
+      toast(currentLang === "bn"
+        ? `${pkg.name} সক্রিয় হয়েছে! মেয়াদজুড়ে ধাপে ধাপে PP জমা হবে।`
+        : `${pkg.name} activated! PP accrues progressively over validity.`);
+    }
+
+    function copyInviteLink() {
+      const el = document.getElementById("refUrlInput");
+      el.select();
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      toast("Link copied");
+    }
+
+    function shareInviteLink() {
+      const link = document.getElementById("refUrlInput").value;
+      if (navigator.share) navigator.share({ title: appCfg.app_name, url: link }).catch(() => {});
+      else copyInviteLink();
+    }
+
+    async function openLeaderboard() {
+      document.getElementById("infoModalTitle").textContent = "🏆 TOP LEADERBOARD";
+      const body = document.getElementById("infoModalBody");
+      body.innerHTML = "Loading...";
+      document.getElementById("infoModal").classList.add("show");
+
+      const { data } = await db
+        .from("users")
+        .select("telegram_user_id, referrals_count")
+        .order("referrals_count", { ascending: false })
+        .limit(10);
+
+      body.innerHTML = (data && data.length)
+        ? data.map((u, i) => `
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--btn-dark-border);">
+              <span>#${i + 1} • ID ${esc(u.telegram_user_id)}</span>
+              <strong style="color:var(--green-b);">${Number(u.referrals_count || 0)} Refs</strong>
+            </div>
+          `).join("")
+        : "No data yet.";
+    }
+
+    function openRefStatus() {
+      document.getElementById("infoModalTitle").textContent = "👥 REFERRAL STATUS";
+      const refs = Number(userObj.referrals_count || 0);
+      const req = Number(appCfg.required_referrals || 4);
+      document.getElementById("infoModalBody").innerHTML = `
+        <p>ID: <strong>${esc(userId)}</strong></p>
+        <p>Referrals: <strong style="color:var(--green-b);">${refs}</strong></p>
+        <p>Lock: <strong>${appCfg.referral_lock_enabled ? `${refs}/${req}` : "Open"}</strong></p>
+      `;
+      document.getElementById("infoModal").classList.add("show");
+    }
+
+    async function processDepositSubmission() {
+      const el = document.getElementById("depositUsdtField");
+      const noteEl = document.getElementById("depositTxNoteField");
+      const amt = Number(el.value);
+      if (!amt || amt <= 0) return toast("Enter valid USDT");
+
+      const { error } = await db.from("deposits").insert({
+        telegram_user_id: userId,
+        amount_usdt: amt,
+        payment_method: noteEl.value.trim() ? `Binance Pay (${noteEl.value.trim()})` : "Binance Pay",
+        note: noteEl.value.trim() || null,
+        status: "pending",
+        applied_status: "none"
+      });
+      if (error) return toast("Deposit failed");
+      el.value = "";
+      noteEl.value = "";
+      toast("Deposit submitted");
+      refreshTransactionLedgerView();
+    }
+
+    async function processWithdrawalSubmission() {
+      if (appCfg.referral_lock_enabled) {
+        const req = Number(appCfg.required_referrals || 4);
+        const curr = Number(userObj.referrals_count || 0);
+        if (req > 0 && curr < req) return toast(`Need ${req - curr} more referrals`);
+      }
+
+      const wallet = document.getElementById("userBinanceUid").value.trim();
+      const amt = Number(document.getElementById("withdrawPpField").value);
+      const minWd = Number(appCfg.min_withdraw_pp || 10000);
+      if (!wallet) return toast("Save Binance Pay UID first");
+      if (!amt || amt < minWd) return toast(`Minimum withdraw is ${minWd.toLocaleString()} PP`);
+      if (Number(userObj.pp_coins || 0) < amt) return toast("Insufficient PP");
+
+      const previousBalance = Number(userObj.pp_coins || 0);
+      userObj.pp_coins = previousBalance - amt;
+      renderBalancesOnly();
+
+      const { error } = await db.from("withdrawals").insert({
+        telegram_user_id: userId,
+        amount_pp: amt,
+        wallet_address: wallet,
+        status: "pending",
+        applied_status: "none"
+      });
+
+      if (error) {
+        userObj.pp_coins = previousBalance;
+        renderBalancesOnly();
+        return toast("Withdraw failed");
+      }
+
+      await syncUser();
+      toast(currentLang === "bn" ? "উইথড্র রিকোয়েস্ট জমা হয়েছে ও ব্যালেন্স কাটা হয়েছে" : "Withdraw submitted & balance deducted");
+      refreshTransactionLedgerView();
+    }
+
+    async function refreshTransactionLedgerView() {
+      const box = document.getElementById("txHistoryBox");
+      const [{ data: wds }, { data: deps }] = await Promise.all([
+        db.from("withdrawals").select("*").eq("telegram_user_id", userId).order("created_at", { ascending: false }).limit(6),
+        db.from("deposits").select("*").eq("telegram_user_id", userId).order("created_at", { ascending: false }).limit(6)
+      ]);
+
+      const rows = [
+        ...(deps || []).map(d => ({ label: `Deposit $${d.amount_usdt} USDT`, status: d.status, ts: d.created_at })),
+        ...(wds || []).map(w => ({ label: `Withdraw ${w.amount_pp} PP`, status: w.status, ts: w.created_at }))
+      ].sort((a, b) => new Date(b.ts) - new Date(a.ts)).slice(0, 8);
+
+      if (!rows.length) {
+        box.textContent = currentLang === "bn" ? "কোনো লেনদেন পাওয়া যায়নি।" : "No history found.";
+        return;
+      }
+      box.innerHTML = rows.map(r => `
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--btn-dark-border);">
+          <span>${esc(r.label)}</span>
+          <strong style="color:${r.status === "approved" ? "#16a34a" : r.status === "rejected" ? "#dc2626" : "#ca8a04"};">${esc(r.status)}</strong>
+        </div>
+      `).join("");
+    }
+
+    const requestDeposit = processDepositSubmission;
+    const requestWithdraw = processWithdrawalSubmission;
+    const loadTransactions = refreshTransactionLedgerView;
+    const initApp = initializeNovaApplication;
+
+    initializeNovaApplication();
+  </script>
+</body>
+</html>
