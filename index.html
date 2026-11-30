@@ -410,6 +410,99 @@
       text-overflow: ellipsis;
     }
 
+    /* Golden Tap-to-Earn Section Styles */
+    .golden-tap-card {
+      background: linear-gradient(155deg, rgba(245, 183, 0, 0.13), var(--card));
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      border-radius: 22px;
+      padding: 18px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25), 0 0 24px rgba(250, 204, 21, 0.12);
+    }
+    .golden-tap-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .golden-balance-pill {
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .golden-coin-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 16px;
+    }
+    .golden-coin-btn {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      border: 4px solid #fef08a;
+      background: radial-gradient(circle at 30% 25%, #fffbeb 0%, #fde047 35%, #eab308 72%, #92400e 100%);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.55),
+        0 0 34px rgba(250, 204, 21, 0.42),
+        inset 0 4px 10px rgba(255, 255, 255, 0.7),
+        inset 0 -8px 14px rgba(120, 53, 15, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #451a03;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+      animation: goldenCoinFloat 3s ease-in-out infinite;
+    }
+    @keyframes goldenCoinFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .golden-coin-btn:active,
+    .golden-coin-btn.tap-pop {
+      animation: none;
+      transform: scale(0.92);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.6),
+        0 0 22px rgba(250, 204, 21, 0.6);
+    }
+    .golden-coin-icon {
+      font-size: 42px;
+      line-height: 1;
+      font-weight: 900;
+    }
+    .golden-coin-label {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+    .tap-floating-badge {
+      position: fixed;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fef08a;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.9), 0 3px 8px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      z-index: 999;
+      animation: tapBadgeRise 0.75s ease-out forwards;
+    }
+    @keyframes tapBadgeRise {
+      0% { opacity: 1; transform: translate(-50%, -10%) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -85px) scale(1.15); }
+    }
+
     .sec-title { margin: 12px 0 10px; }
     .sec-title h2 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: 0.3px; }
     .sec-title p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
@@ -1018,6 +1111,25 @@
     </div>
 
     <section id="view-mining">
+      <!-- Golden Tap-to-Earn Coin Box (Balance +1 & Claim Reward) -->
+      <div class="golden-tap-card">
+        <div class="golden-tap-top">
+          <strong style="font-size:13.5px;color:#fde047;">🪙 NOVA TAP TO EARN</strong>
+          <span id="tapBalanceTop" class="golden-balance-pill">Balance: 0</span>
+        </div>
+
+        <div class="golden-coin-stage">
+          <button id="goldenTapCoinBtn" class="golden-coin-btn" type="button" onclick="tapGoldenCoin(event)">
+            <span class="golden-coin-icon">🪙</span>
+            <span class="golden-coin-label">TAP +1</span>
+          </button>
+        </div>
+
+        <button id="claimTapRewardBtn" class="btn-gold w-full" type="button" onclick="claimTapReward()">
+          Claim Reward
+        </button>
+      </div>
+
       <div class="sec-title">
         <h2 data-i18n="miningHead">⚡ PRO MINING RIGS</h2>
         <p id="cycleSubtitle">Automated 15-Minute Reward Cycles</p>
@@ -1435,6 +1547,65 @@
     let activePackageLocks = {};
     let isMutatingUser = false;
 
+    // Simple Tap Balance saved in localStorage
+    const TAP_BALANCE_KEY = "nova_tap_balance_" + userId;
+    let tapBalance = loadTapBalance();
+
+    function loadTapBalance() {
+      try {
+        const saved = localStorage.getItem(TAP_BALANCE_KEY);
+        const val = parseInt(saved, 10);
+        return Number.isFinite(val) && val >= 0 ? val : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveTapBalance(val) {
+      try {
+        localStorage.setItem(TAP_BALANCE_KEY, String(val));
+      } catch {}
+    }
+
+    function renderTapBalance() {
+      const el = document.getElementById("tapBalanceTop");
+      if (el) el.textContent = `Balance: ${tapBalance}`;
+    }
+
+    function spawnTapBadge(clientX, clientY) {
+      const badge = document.createElement("span");
+      badge.className = "tap-floating-badge";
+      badge.textContent = "+1";
+      const coinBtn = document.getElementById("goldenTapCoinBtn");
+      const rect = coinBtn ? coinBtn.getBoundingClientRect() : null;
+      const x = clientX || (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
+      const y = clientY || (rect ? rect.top + rect.height / 2 : window.innerHeight / 2);
+      badge.style.left = x + "px";
+      badge.style.top = y + "px";
+      document.body.appendChild(badge);
+      badge.addEventListener("animationend", () => badge.remove());
+    }
+
+    function tapGoldenCoin(e) {
+      tapBalance += 1;
+      saveTapBalance(tapBalance);
+      renderTapBalance();
+
+      const btn = document.getElementById("goldenTapCoinBtn");
+      if (btn) {
+        btn.classList.remove("tap-pop");
+        void btn.offsetWidth;
+        btn.classList.add("tap-pop");
+        setTimeout(() => btn.classList.remove("tap-pop"), 110);
+      }
+
+      spawnTapBadge(e && e.clientX, e && e.clientY);
+    }
+
+    function claimTapReward() {
+      alert(`🪙 Nova Coin Reward!\nBalance: ${tapBalance}\nআপনার Tap ব্যালেন্স ${tapBalance} সেভ আছে।`);
+    }
+
     function openPromoModal() {
       document.getElementById("promoModal").classList.add("show");
     }
@@ -1688,6 +1859,7 @@
       document.getElementById("ppBalanceTop").textContent = `${pp.toFixed(2)} PP`;
       document.getElementById("cardPpBal").textContent = `${pp.toFixed(2)} PP`;
       document.getElementById("cardUsdtBal").textContent = `$${usdt.toFixed(2)}`;
+      renderTapBalance();
     }
 
     function applyI18n() {
@@ -2237,13 +2409,13 @@
       }
 
       const key = "nova_extra_rig_" + rigKey;
-      const cdMs = Math.max(1, Number(rig.minutes || r.cycle_minutes || r.cooldown_minutes || 30)) * 60000;
+      const cdMs = Math.max(1, Number(rig.minutes || rig.cycle_minutes || rig.cooldown_minutes || 30)) * 60000;
       const last = Number(localStorage.getItem(key) || 0);
       if (Date.now() - last < cdMs) {
         return toast(currentLang === "bn" ? "কুলডাউন শেষ হওয়ার অপেক্ষা করুন" : "Wait for cooldown");
       }
 
-      const rew = Number(rig.reward_pp || r.cycle_reward_pp || 0);
+      const rew = Number(rig.reward_pp || rig.cycle_reward_pp || 0);
       localStorage.setItem(key, String(Date.now()));
       recordExtraRigClaim(rigKey, rew);
       userObj.pp_coins = Number(userObj.pp_coins || 0) + rew;
@@ -2498,6 +2670,7 @@
       applyI18n();
       startSplash();
       initSavedBinanceUid();
+      renderTapBalance();
 
       const { data: s } = await db.from("app_settings").select("*").eq("id", "global").maybeSingle();
       if (s) {
@@ -2842,4 +3015,4 @@
     initializeNovaApplication();
   </script>
 </body>
-</html>
+  </html>
